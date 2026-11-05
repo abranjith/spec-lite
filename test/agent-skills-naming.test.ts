@@ -33,6 +33,29 @@ describe("Agent Skills naming (https://agentskills.io/specification)", () => {
     expect(legacySpecName("plan-critic")).toBe("spec.plan_critic");
   });
 
+  it("refuses to generate invalid installed names", () => {
+    for (const name of [
+      "",
+      "spec.",
+      "Help",
+      "review.code",
+      "plan critic",
+      "plan--critic",
+      "-plan",
+      "plan-",
+      "a".repeat(60),
+    ]) {
+      expect(() => toSpecName(name), name).toThrow("Invalid Agent Skills name");
+    }
+    expect(toSpecName("a".repeat(59))).toHaveLength(64);
+    for (const name of ["help", "orchestrator", "plan_critic"]) {
+      const expected = `spec-${name.replace(/_/g, "-")}`;
+      expect(toSpecName(name)).toBe(expected);
+      expect(toSpecName(`spec.${name}`)).toBe(expected);
+      expect(toSpecName(expected)).toBe(expected);
+    }
+  });
+
   it("gives every installed output, frontmatter name and handoff a compliant name", async () => {
     const sources = await loadAllSources();
     const invalid: string[] = [];
@@ -117,12 +140,24 @@ describe("Agent Skills naming (https://agentskills.io/specification)", () => {
           description?: string;
         };
         if (name !== entry.name) problems.push(`${entry.name}: name ${name}`);
+        if (!isAgentSkillsName(entry.name))
+          problems.push(`${entry.name}: source directory name`);
+        if (!isAgentSkillsName(name ?? ""))
+          problems.push(`${entry.name}: frontmatter name`);
         if (!isAgentSkillsName(toSpecName(entry.name)))
           problems.push(`${entry.name}: installed name`);
         const length = description?.trim().length ?? 0;
         if (length < 1 || length > 1024)
           problems.push(`${entry.name}: description length ${length}`);
       }
+    }
+    for (const source of (await loadAllSources()).filter(
+      (source) => source.kind === "reference"
+    )) {
+      const { data } = parseFrontmatter(source.content);
+      const { name } = data as { name?: string };
+      if (name !== source.name || !isAgentSkillsName(name ?? ""))
+        problems.push(`${source.name}: reference name ${name}`);
     }
     expect(problems).toEqual([]);
   });

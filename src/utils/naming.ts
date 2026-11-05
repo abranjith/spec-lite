@@ -15,7 +15,13 @@ const AGENT_SKILLS_NAME_MAX = 64;
 
 /** e.g. "plan_critic" / "plan-critic" / "spec.plan_critic" → "spec-plan-critic" */
 export function toSpecName(name: string): string {
-  return `spec-${normalizePromptName(name).replace(/_/g, "-")}`;
+  const result = `spec-${normalizePromptName(name).replace(/_/g, "-")}`;
+  if (!isAgentSkillsName(result)) {
+    throw new Error(
+      `Invalid Agent Skills name: ${JSON.stringify(result)} (from ${JSON.stringify(name)}). Use lowercase letters, digits and single hyphens, at most 64 characters.`
+    );
+  }
+  return result;
 }
 
 /** Pre-0.5.0 dotted form (e.g. "spec.plan_critic"), used only to migrate old installs. */

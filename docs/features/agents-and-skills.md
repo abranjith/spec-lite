@@ -48,6 +48,10 @@ Two reference prompts ship alongside them: `help` is the user-facing catalog, an
 `orchestrator` defines the shared precedence, naming, feature-ID, memory, and
 handoff contracts.
 
+Their installed names are `spec-help` and `spec-orchestrator`, following the
+same hyphenated convention as skills and agents. Codex uses these as supporting
+references rather than selectable subagents or skills.
+
 ## Selecting a role in each harness
 
 | Harness | Agent selection | Skill selection |
