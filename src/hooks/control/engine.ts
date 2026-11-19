@@ -237,9 +237,29 @@ const SCOPE_KEYS = [
   "artifact",
   "yolo",
 ] as const;
+/** A workflow's scope in words: "plan orders", "feature FEAT-061". */
+function scopeLabel(workflow: Workflow): string {
+  if (workflow.kind === "plan") {
+    const label =
+      workflow.scope
+        .split("/")
+        .pop()!
+        .replace(/\.md$/i, "")
+        .replace(/^plan[_-]?/i, "") || "plan";
+    return `plan ${label}`;
+  }
+  return `${workflow.kind} ${workflow.scope}`;
+}
+
+/**
+ * The scope of a payload. `prefer` names the scope kind an existing run
+ * already has: a plan that reports one of its features still belongs to the
+ * plan, so the feature never takes the run's scope away from it.
+ */
 function scope(
   payload: HookPayload,
-  root: string
+  root: string,
+  prefer?: string
 ): { kind: string; scope: string; key: string } {
   const text = (key: string) =>
     typeof payload[key] === "string" && String(payload[key]).trim()
@@ -265,7 +285,13 @@ function scope(
   };
   let kind: string;
   let value: string;
-  if (text("change")) {
+  if (prefer === "plan" && text("plan")) {
+    kind = "plan";
+    value = artifact(text("plan")!);
+  } else if (prefer === "feature" && payload.feature?.id) {
+    kind = "feature";
+    value = payload.feature.id.toUpperCase();
+  } else if (text("change")) {
     // A change keeps its own workflow and changeset; joining a feature's would
     // reopen that feature's saved flow and rewrite its changeset.json.
     if (payload.feature?.id)
@@ -430,6 +456,8 @@ async function finish(
   }
   const workflow = await tx.require("workflows", event.workflow);
   if (workflow.barrier === event.id) workflow.barrier = undefined;
+  execution.lastActivityAt = now();
+  execution.waitingFor = undefined;
   tx.put("workflows", workflow);
   tx.put("executions", execution);
 }
@@ -489,6 +517,10 @@ async function accept(
   const event = await tx.require("events", decision.event);
   const workflow = await tx.require("workflows", decision.workflow);
   await guard(tx, workflow, event.id);
+  // The run now waits for this answer; it is not idle and never abandoned.
+  execution.waitingFor = { kind: "decision", id: decision.id };
+  execution.lastActivityAt = now();
+  tx.put("executions", execution);
   const chosen = fillChoice(decision.choices[choiceId], {
     id: decision.id,
     question: decision.question,
@@ -526,8 +558,12 @@ async function accept(
   decision.action = action.id;
   decision.signals = { ...decision.signals, resolved: "intent" };
   event.action = action.id;
+  // The answer is recorded; the run waits for the action to be started.
+  execution.waitingFor = { kind: "action", id: action.id };
+  execution.lastActivityAt = now();
   tx.put("events", event);
   tx.put("actions", action);
+  tx.put("executions", execution);
   tx.put("decisions", decision);
   tx.file(
     tx.store.feedback(decision.id),
@@ -552,10 +588,41 @@ export async function decide(
       )
     );
     if (outcome.decisionId) await signals(store, outcome.decisionId);
+    // A local answer leaves its action unclaimed: the session that recorded it
+    // is present, and answering never consumes an action.
     return outcome;
   } catch (e) {
     return controlFailure(e);
   }
+}
+
+/**
+ * A remote answer that continues or stops the run needs no agent work: when
+ * the checkpoint was the last hook of its event, the run can go on by itself.
+ * Applying it here keeps a phone reply from stranding the run it belongs to.
+ *
+ * A local answer is left unclaimed: the session that recorded it is present,
+ * and answering never consumes an action.
+ */
+async function autoApply(
+  store: Store,
+  decisionId?: string
+): Promise<ControlResult | undefined> {
+  if (!decisionId) return undefined;
+  const prepared = await store.tx(async (tx) => {
+    const decision = await tx.require("decisions", decisionId);
+    if (decision.status !== "answered" || !decision.action) return undefined;
+    if (decision.answer?.source !== "github") return undefined;
+    const action = await tx.require("actions", decision.action);
+    if (action.status !== "ready") return undefined;
+    if (!action.choice.continue && !action.choice.stop) return undefined;
+    const event = await tx.require("events", action.event);
+    // Hooks after the checkpoint are the agent's work: leave them to it.
+    if (event.cursor < event.hooks.length) return undefined;
+    return { action: action.id, execution: action.execution };
+  });
+  if (!prepared) return undefined;
+  return startAction(store.workspace, prepared.action, prepared.execution);
 }
 async function claim(
   tx: Transaction,
@@ -626,6 +693,7 @@ async function claim(
     generation: action.generation,
     status: "running",
     createdAt: now(),
+    lastActivityAt: now(),
     payload: structuredClone(origin.payload),
     events: {},
   };
@@ -992,7 +1060,12 @@ export async function runControlledEvent(
               ...payload,
               feature: payload.feature ?? execution.payload.feature,
             };
-            if (scope(merged, execution.workspace).key !== savedScope.key)
+            // The run keeps its own scope: a feature reported inside a plan
+            // does not turn the plan's run into a feature's run.
+            if (
+              scope(merged, execution.workspace, savedScope.kind).key !==
+              savedScope.key
+            )
               throw new ControlError(
                 "scope-mismatch",
                 "Event cannot change its execution's saved scope.",
@@ -1058,14 +1131,38 @@ export async function runControlledEvent(
             createdAt: now(),
           };
           if (workflow.parent === workflow.id) workflow.parent = undefined;
-          if (workflow.barrier)
+          if (workflow.barrier) {
+            // Say what the pause waits for: an open question, or an answer
+            // that is recorded but not applied yet.
+            const barrier = await tx.get("events", workflow.barrier);
+            const decision = barrier?.decision
+              ? await tx.get("decisions", barrier.decision)
+              : undefined;
+            const action = barrier?.action
+              ? await tx.get("actions", barrier.action)
+              : undefined;
+            if (decision?.status === "answered" && action?.status === "ready")
+              throw new ControlError(
+                "workflow-paused",
+                `${scopeLabel(workflow)} is waiting for its recorded answer to be applied: run \`spec-lite action start ${action.id}\`.`,
+                1,
+                `spec-lite action start ${action.id}`
+              );
+            if (decision?.status === "pending")
+              throw new ControlError(
+                "workflow-paused",
+                `${scopeLabel(workflow)} is waiting for an answer to ${decision.id}: run \`spec-lite next ${decision.id}\`.`,
+                1,
+                `spec-lite next ${decision.id}`
+              );
             throw new ControlError(
               "workflow-paused",
               `Workflow ${workflow.id} is paused at ${workflow.barrier}.`,
               1,
               "spec-lite next"
             );
-          const active = (await tx.list("executions")).find(
+          }
+          let active = (await tx.list("executions")).find(
             (e) =>
               e.workflow === workflow.id &&
               e.status === "running" &&
@@ -1074,13 +1171,36 @@ export async function runControlledEvent(
           if (
             active &&
             (!parent || active.role === payload.role || active.action)
-          )
-            throw new ControlError(
-              "execution-active",
-              `Scope already belongs to running execution ${active.id} (${active.role}, started ${active.createdAt}).`,
-              1,
-              recoverCommand(active)
+          ) {
+            // A run whose session ended holds its scope hostage. Release it:
+            // the scope belongs to the work, not to the session that started it.
+            const state = executionState(
+              active,
+              await tx.list("events"),
+              workflow.kind
             );
+            if (state.abandoned) {
+              await releaseExecution(
+                tx,
+                active,
+                "The session that started this run ended; the scope was released for a new run."
+              );
+              active = undefined;
+            } else if (active.waitingFor)
+              throw new ControlError(
+                "execution-waiting",
+                `Scope ${workflow.scope} is waiting for an answer to ${active.waitingFor.id}. Apply it with \`spec-lite next ${active.waitingFor.id}\`, or stop the run with \`${recoverCommand(active)}\`.`,
+                1,
+                `spec-lite next ${active.waitingFor.id}`
+              );
+            else
+              throw new ControlError(
+                "execution-active",
+                `Scope ${workflow.scope} belongs to running execution ${active.id} (${active.role}, last active ${active.lastActivityAt ?? active.createdAt}). If that session has ended, release the scope with \`${recoverCommand(active)}\`; otherwise let it finish.`,
+                1,
+                recoverCommand(active)
+              );
+          }
           if (workflow.workspace !== store.workspace && active)
             throw new ControlError(
               "wrong-worktree",
@@ -1110,6 +1230,7 @@ export async function runControlledEvent(
             generation: 1,
             status: "running",
             createdAt: now(),
+            lastActivityAt: now(),
             payload: structuredClone(payload),
             events: {},
           };
@@ -1574,6 +1695,17 @@ async function dispatchEvent(
         workflow.workspace = workspace;
         tx.put("workflows", workflow);
       }
+      // The pull request is the run's result: keep it on the payload, the
+      // execution and the workflow, so a later question can name it.
+      if (outcome.pullRequest && outcome.status === "ok") {
+        current.payload.pullRequest = outcome.pullRequest;
+        const execution = await tx.require("executions", current.execution);
+        execution.payload = current.payload;
+        tx.put("executions", execution);
+        const workflow = await tx.require("workflows", current.workflow);
+        workflow.pullRequest = outcome.pullRequest;
+        tx.put("workflows", workflow);
+      }
       await refreshChanges(current.payload.cwd, current.payload);
       tx.put("events", current);
     });
@@ -1829,6 +1961,11 @@ async function createCheckpoint(
       current.cursor++;
       current.inFlight = undefined;
       workflow.barrier = current.id;
+      // The run is waiting for a person: it is not idle, and never abandoned.
+      const waiting = await tx.require("executions", current.execution);
+      waiting.waitingFor = { kind: "decision", id: decision.id };
+      waiting.lastActivityAt = now();
+      tx.put("executions", waiting);
       tx.put("workflows", workflow);
       tx.put("events", current);
       tx.put("decisions", decision);
@@ -1939,25 +2076,60 @@ export async function next(
         for (const a of await tx.list("actions"))
           if (["ready", "running", "interrupted", "failed"].includes(a.status))
             items.push(await actionResult(tx, a));
-        // Root executions have no action record; list them so an interrupted session can be resumed or stopped.
-        // One that is waiting at a question or a blocked gate is listed through that item instead.
+        // Root executions have no action record; list the ones that need a
+        // person. A run that waits for an answer, or that is mid-step, is
+        // listed through that item instead. A run whose session ended is
+        // listed once, with the command that releases its scope.
+        const events = await tx.list("events");
+        const executions = await tx.list("executions");
         const waiting = new Set(
-          (await tx.list("events"))
+          events
             .filter((e) =>
               ["pending", "blocked", "paused", "interrupted"].includes(e.status)
             )
             .map((e) => e.execution)
         );
-        for (const x of await tx.list("executions"))
-          if (x.status === "running" && !x.action && !waiting.has(x.id))
+        const ended = new Set<string>();
+        for (const x of executions) {
+          if (x.status !== "running") continue;
+          const workflow = await tx.get("workflows", x.workflow);
+          const state = executionState(x, events, workflow?.kind ?? "");
+          if (state.finished) {
+            // The role's completion ran: the run is over and only its record lagged.
+            x.status = "completed";
+            x.waitingFor = undefined;
+            x.lastActivityAt = now();
+            tx.put("executions", x);
+            continue;
+          }
+          if (state.abandoned) {
+            ended.add(x.id);
+            items.push(
+              executionResult(x, {
+                message: `The session that started ${x.id} for ${workflow?.scope ?? x.workflow} ended ${Math.round((Date.now() - lastActivityAt(x)) / 60000)} minutes ago, and nothing waits on it. Its scope can start again.`,
+                recovery: `spec-lite execution recover ${x.id} --generation ${x.generation} --mode stop --reason "session ended"`,
+              })
+            );
+          } else if (
+            !x.action &&
+            !waiting.has(x.id) &&
+            !LEAF_KINDS.includes(workflow?.kind ?? "")
+          )
             items.push(executionResult(x));
-        for (const e of await tx.list("events")) {
+        }
+        for (const e of events) {
           if (
             e.inFlight &&
             sameHost(e.inFlight.host) &&
             !alive(e.inFlight.pid) &&
             !e.inFlight.repeatable
           ) {
+            e.status = "interrupted";
+            tx.put("events", e);
+          }
+          // An event left running by a session that ended is interrupted work:
+          // its effect may be uncertain, so it needs reconciliation.
+          if (e.status === "running" && ended.has(e.execution) && !e.inFlight) {
             e.status = "interrupted";
             tx.put("events", e);
           }
@@ -2097,6 +2269,9 @@ export async function next(
             );
           await signals(store, decisionId, ioDeadline);
         }
+        // A reply that continues or stops the run, given on the last hook of
+        // its event, is applied here: the run does not wait for a session.
+        if (ingested.accepted) await autoApply(store, decisionId);
       }
       const inspected = await store.tx(async (tx) => {
         const d = await tx.require("decisions", decisionId);
@@ -2135,6 +2310,63 @@ export async function next(
     }
   } catch (e) {
     return controlFailure(e);
+  }
+}
+
+/**
+ * Close the control records of finished work: the pull request was merged and
+ * the worktree removed. Without this the run stays "running" in the saved
+ * state, and the next session meets a ghost that blocks its scope.
+ *
+ * With no workspace, every run whose checkout is gone is closed.
+ */
+export async function closeWorkflow(
+  root: string,
+  workspace?: string
+): Promise<string[]> {
+  try {
+    const store = await Store.open(root);
+    return await store.tx(async (tx) => {
+      const workflows = await tx.list("workflows");
+      const events = await tx.list("events");
+      const target = workspace ? path.resolve(workspace) : undefined;
+      const closed: string[] = [];
+      for (const execution of await tx.list("executions")) {
+        if (execution.status !== "running") continue;
+        const workflow = workflows.find((w) => w.id === execution.workflow);
+        const inside =
+          target !== undefined
+            ? path.resolve(execution.workspace) === target ||
+              (!!workflow && path.resolve(workflow.workspace) === target)
+            : !(await fs.pathExists(execution.workspace));
+        if (!inside) continue;
+        const state = executionState(execution, events, workflow?.kind ?? "");
+        if (state.finished) {
+          execution.status = "completed";
+          execution.waitingFor = undefined;
+          execution.lastActivityAt = now();
+          tx.put("executions", execution);
+        } else
+          await releaseExecution(
+            tx,
+            execution,
+            "The workflow was cleaned up after its pull request was merged."
+          );
+        closed.push(execution.id);
+      }
+      for (const workflow of workflows) {
+        if (!workflow.barrier) continue;
+        const event = await tx.get("events", workflow.barrier);
+        if (!event || closed.includes(event.execution)) {
+          workflow.barrier = undefined;
+          tx.put("workflows", workflow);
+        }
+      }
+      return closed;
+    });
+  } catch {
+    // Closing saved state never fails the cleanup that asked for it.
+    return [];
   }
 }
 
@@ -2431,6 +2663,114 @@ function recoverCommand(execution: Execution): string {
     ? `spec-lite action recover ${execution.action} --generation ${execution.generation} --mode retry|stop --reason <user-instruction>`
     : `spec-lite execution recover ${execution.id} --generation ${execution.generation} --mode resume|stop --reason <user-instruction>`;
 }
+/** How long a finished unit of work may sit untouched before it counts as ended. */
+export const STALE_AFTER_MS = 2 * 3600 * 1000;
+/** Workflow kinds that are one unit of work, so an idle one is an ended session. */
+const LEAF_KINDS = ["feature", "change", "fix", "review"];
+
+function lastActivityAt(execution: Execution): number {
+  return Date.parse(execution.lastActivityAt ?? execution.createdAt) || 0;
+}
+
+interface ExecutionState {
+  /** Events of this run that have not reached a terminal state. */
+  unfinished: EventRecord[];
+  /** The role's completion event ran to the end: the run is done. */
+  finished: boolean;
+  /** Nothing waits on it, nothing is unfinished, and the session went quiet. */
+  abandoned: boolean;
+}
+
+/**
+ * What a run is doing, from its records alone: still working, finished, or
+ * abandoned. A run that waits for a person is never abandoned, however old it
+ * is; the question is still open.
+ */
+function executionState(
+  execution: Execution,
+  events: EventRecord[],
+  kind: string
+): ExecutionState {
+  const own = events.filter((event) => event.execution === execution.id);
+  const unfinished = own.filter(
+    (event) => !["completed", "replaced", "stopped"].includes(event.status)
+  );
+  const completion = own.find(
+    (event) =>
+      event.name === `${execution.role}.post` ||
+      (execution.role === "review" && event.name === "review.verdict")
+  );
+  const finished = !!completion && completion.status === "completed";
+  // Abandoned: nothing waits on it, nothing is uncertain but unfinished, and
+  // the session went quiet. An event still marked running belongs to a
+  // session that died between hooks; one with an effect in flight is
+  // uncertain and is never released silently.
+  const abandoned =
+    !execution.waitingFor &&
+    !finished &&
+    LEAF_KINDS.includes(kind) &&
+    Date.now() - lastActivityAt(execution) > STALE_AFTER_MS &&
+    unfinished.every((event) => event.status === "running" && !event.inFlight);
+  return { unfinished, finished, abandoned };
+}
+
+/**
+ * End a run whose session is gone, so its scope can start again. The reason is
+ * recorded: this is a reconciliation, never a silent deletion.
+ */
+async function releaseExecution(
+  tx: Transaction,
+  execution: Execution,
+  reason: string
+): Promise<void> {
+  for (const eventId of Object.values(execution.events)) {
+    const event = await tx.get("events", eventId);
+    if (!event) continue;
+    if (
+      !["running", "blocked", "pending", "paused", "interrupted"].includes(
+        event.status
+      )
+    )
+      continue;
+    if (event.decision) {
+      const decision = await tx.require("decisions", event.decision);
+      if (decision.status === "pending") {
+        decision.status = "cancelled";
+        decision.reason = reason;
+        tx.put("decisions", decision);
+      }
+    }
+    if (event.action) {
+      const action = await tx.require("actions", event.action);
+      if (action.status === "ready") {
+        action.status = "cancelled";
+        tx.put("actions", action);
+      }
+    }
+    event.status = "stopped";
+    event.inFlight = undefined;
+    event.generation++;
+    tx.put("events", event);
+    const workflow = await tx.require("workflows", event.workflow);
+    if (workflow.barrier === event.id) workflow.barrier = undefined;
+    tx.put("workflows", workflow);
+  }
+  execution.status = "stopped";
+  execution.waitingFor = undefined;
+  execution.lastActivityAt = now();
+  execution.recoveries = [
+    ...(execution.recoveries ?? []),
+    {
+      source: "local-session",
+      reason,
+      at: now(),
+      generation: execution.generation,
+      mode: "stop",
+    },
+  ];
+  tx.put("executions", execution);
+}
+
 function executionResult(
   execution: Execution,
   fields: Partial<ControlResult> = {}

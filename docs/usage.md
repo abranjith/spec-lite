@@ -344,14 +344,16 @@ spec-lite next d-0123456789 --wait 60s
 
 | Command | Behavior |
 |---|---|
-| `next` | Lists waiting questions, ready actions, blocked gates, and paused or interrupted runs, each with the command that moves it on. Collects eligible GitHub replies. Never starts, answers, or uses up anything |
+| `next` | Lists what needs a person: waiting questions, ready actions, blocked gates, interrupted events, and runs whose session ended — each with the command that moves it on. Collects eligible GitHub replies. A healthy run is not listed. Never starts, answers, or uses up anything |
 | `next <decision-id>` | Shows one question and its state |
 | `next <decision-id> --wait <duration>` | Waits for an answer for up to the given time, at most `60s`. A timeout leaves the question pending |
 | `next --all` | Also lists finished history: answered, expired, cancelled, and superseded questions |
 | `decide <decision-id> <choice>` | Records your answer. It doesn't start the work; the agent picks it up when it next checks. `--feedback` or `--feedback-file` adds free-text feedback |
 
 A GitHub reply can't restart a closed agent session: it's recorded, and it takes
-effect when a session next checks. See
+effect when a session next checks. One exception: a reply that continues or
+stops the run, given on the last hook of its event, is applied when `next`
+collects it — nothing is left for an agent to do. See
 [Waiting and resuming](features/hooks-gates-checkpoints.md#waiting-and-resuming).
 
 ## action and decision management

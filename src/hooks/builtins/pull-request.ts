@@ -385,6 +385,9 @@ export async function createPullRequest(
           message: found
             ? `Pushed ${state.branch}; it updates pull request ${found.url}`
             : `Pushed ${state.branch}; its pull request is created when ${state.identity} completes.`,
+          pullRequest: found
+            ? { url: found.url, state: found.state }
+            : undefined,
         };
       }
       let reused = !!found;
@@ -418,6 +421,7 @@ export async function createPullRequest(
         : "Created";
       return {
         message: `${label} pull request: ${found.url}\nAfter merging, clean up from the main checkout: spec-lite worktree cleanup ${state.name}`,
+        pullRequest: { url: found.url, state: found.state },
       };
     } finally {
       await fs.remove(temp);

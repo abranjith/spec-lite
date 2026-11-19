@@ -13,6 +13,12 @@ import {
 } from "./types.js";
 import { takeSnapshot } from "./snapshot.js";
 import { resolveTemplate } from "../interpolation.js";
+import {
+  buildRunContext,
+  type PullRequestInfo,
+  type RunContext,
+} from "./context.js";
+import type { Choice, Workflow } from "./types.js";
 
 export interface GithubReply {
   id: number;
@@ -214,6 +220,83 @@ async function visibility(
 }
 const escaped = (text: string) =>
   text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * What picking a choice does, in the words of the choice itself. A reader
+ * meeting "continue" in a thread needs to know that it keeps the run going,
+ * not that it is a control-flow keyword.
+ */
+export function choiceSemantics(choice: Choice): string {
+  if (choice.continue) return "keeps this run going";
+  if (choice.stop) return "ends this workflow here";
+  if (choice.prompt) return "hands off to a prompt";
+  const target = choice.skill ?? choice.agent;
+  return target ? `hands off to the \`${escaped(target)}\` role` : "";
+}
+
+/** The thread's identity: the workflow, not the question. */
+export function describeWorkflow(workflow: Workflow): {
+  kindLabel: string;
+  identity: string;
+  title: string;
+} {
+  const scope = workflow.scope;
+  const label =
+    workflow.kind === "plan"
+      ? scope
+          .split("/")
+          .pop()!
+          .replace(/\.md$/i, "")
+          .replace(/^plan[_-]?/i, "") || "plan"
+      : scope;
+  const kindLabel =
+    workflow.kind === "feature"
+      ? "Feature"
+      : workflow.kind === "plan"
+        ? "Plan"
+        : workflow.kind === "change"
+          ? "Change"
+          : workflow.kind === "fix"
+            ? "Fix"
+            : workflow.kind === "review"
+              ? "Review"
+              : workflow.kind === "yolo"
+                ? "YOLO run"
+                : "Work";
+  const identity = `${kindLabel} ${label}`.trim();
+  return {
+    kindLabel,
+    identity,
+    title: `${identity} — spec-lite checkpoint${workflow.kind === "plan" ? "s" : ""}`,
+  };
+}
+
+/** What the run produced: the feature, its summary, its pull request. */
+export function contextCard(context: RunContext): string {
+  const lines = [`**${context.kindLabel}:** ${escaped(context.identity)}`];
+  if (context.summary) lines.push(`**Summary:** ${escaped(context.summary)}`);
+  if (context.branch) lines.push(`**Branch:** ${escaped(context.branch)}`);
+  lines.push(
+    context.pullRequest
+      ? `**Pull request:** ${escaped(context.pullRequest.url)}`
+      : "**Pull request:** not open yet — one is created when this run completes"
+  );
+  if (context.nextSteps.length)
+    lines.push(
+      `**Next in this plan:** ${context.nextSteps.map((step) => escaped(step)).join(", ")}`
+    );
+  return lines.join("\n");
+}
+
+/** The issue body: the thread's identity card, and nothing about a question. */
+export function threadBody(workflow: Workflow): string {
+  const described = describeWorkflow(workflow);
+  return [
+    `**${described.kindLabel}:** ${escaped(described.identity)}`,
+    "",
+    "spec-lite posts its checkpoint questions here. Answer one by replying `/<choice> <decision-id>`.",
+  ].join("\n");
+}
 const LIMIT = 48 * 1024;
 function prefixBytes(text: string, bytes: number): string {
   let result = "";
@@ -227,12 +310,28 @@ function prefixBytes(text: string, bytes: number): string {
   return result;
 }
 export async function publicationBody(
-  decision: Decision
+  decision: Decision,
+  context?: RunContext
 ): Promise<{ body: string; truncated: string[] }> {
-  let body = `${decision.publication!.marker}\nWorkflow ${decision.workflow} · decision ${decision.id}\n\n${escaped(decision.question)}\n\n`;
-  for (const [key, choice] of Object.entries(decision.choices))
-    body += `- **${key}**: ${escaped(choice.description)} — reply \`/${key} ${decision.id}\`\n`;
-  body += `\nExpires ${decision.expiresAt}. First locally accepted valid answer wins. Optional feedback is scoped task input.\n`;
+  // The thread reads like the work: what it is, what it produced, and the
+  // question. Runtime IDs stay in the hidden marker and in the reply command.
+  const head: string[] = [];
+  if (context) head.push(contextCard(context), "");
+  head.push(escaped(decision.question), "");
+  for (const [key, choice] of Object.entries(decision.choices)) {
+    const semantics = choiceSemantics(choice);
+    head.push(
+      `- **${key}** — ${escaped(choice.description)}${
+        semantics ? ` _(${semantics})_` : ""
+      } — reply \`/${key} ${decision.id}\``
+    );
+  }
+  head.push("");
+  head.push(
+    "Reply with one of the commands above. The first valid answer wins; optional feedback is scoped task input."
+  );
+  head.push(`Expires ${decision.expiresAt}.`);
+  let body = `${decision.publication!.marker}\n${head.join("\n")}\n`;
   const originEffects = decision.snapshot.payload.completedEffects;
   if (Array.isArray(originEffects) && originEffects.length)
     body += `\nCompleted effects: ${escaped(originEffects.join(", "))}\n`;
@@ -340,7 +439,10 @@ export async function previewPublication(
     expiresAt: "preview",
     publication: { status: "intent", marker: "<!-- preview -->" },
   };
-  const content = await publicationBody(preview);
+  const content = await publicationBody(
+    preview,
+    await buildRunContext(payload, { workspace: snapshot.workspace })
+  );
   return {
     destination,
     files: snapshot.files.map(({ path, hash, publish }) => ({
@@ -453,44 +555,71 @@ export async function publishDecision(
           }
         }
         let thread = prepared.thread;
-        if ((options.target ?? "auto") !== "issue") {
-          const branch = await git(decision.snapshot.workspace, [
-            "branch",
-            "--show-current",
-          ]);
+        // The pull request of the current branch is the run's result. It is
+        // looked up for every target: the card names it, and "auto" prefers
+        // commenting on it over opening an issue.
+        const branch = await git(decision.snapshot.workspace, [
+          "branch",
+          "--show-current",
+        ]).catch(() => undefined);
+        let openPullRequest: PullRequestInfo | undefined;
+        if (branch) {
           // Same-repository PRs only; the head filter avoids paging every open PR.
           const head = `${repo.split("/")[0]}:${branch}`;
-          const prs = branch
-            ? await pages<{
-                number: number;
-                html_url: string;
-                head?: { ref?: string; repo?: { full_name?: string } };
-              }>(
-                store,
-                host,
-                `repos/${repo}/pulls?state=open&head=${encodeURIComponent(head)}`
-              )
-            : [];
+          const lookup = async () =>
+            pages<{
+              number: number;
+              html_url: string;
+              head?: { ref?: string; repo?: { full_name?: string } };
+            }>(
+              store,
+              host,
+              `repos/${repo}/pulls?state=open&head=${encodeURIComponent(head)}`
+            );
+          const prs = await (options.target === "issue"
+            ? lookup().catch(() => [])
+            : lookup());
           const pr = prs.find(
             (p) =>
               p.head?.ref === branch &&
               (!p.head.repo?.full_name ||
                 p.head.repo.full_name.toLowerCase() === repo.toLowerCase())
           );
-          if (pr)
-            thread = {
-              workflow: workflow.id,
-              host,
-              repo,
-              number: pr.number,
-              kind: "pr",
+          if (pr) {
+            openPullRequest = {
               url: pr.html_url,
+              number: pr.number,
+              state: "open",
             };
-          else if (options.target === "pr")
+            if ((options.target ?? "auto") !== "issue")
+              thread = {
+                workflow: workflow.id,
+                host,
+                repo,
+                number: pr.number,
+                kind: "pr",
+                url: pr.html_url,
+              };
+          } else if (
+            (options.target ?? "auto") !== "issue" &&
+            options.target === "pr"
+          )
             throw new GithubError(
               `No matching open PR in authoritative ${host}/${repo}.`
             );
-        }
+        } else if (
+          (options.target ?? "auto") !== "issue" &&
+          options.target === "pr"
+        )
+          throw new GithubError(
+            `No branch to match a pull request in authoritative ${host}/${repo}.`
+          );
+        // The thread reads like the work: the feature, its summary, its pull
+        // request and what the plan still owes.
+        const context = await buildRunContext(decision.snapshot.payload, {
+          workspace: decision.snapshot.workspace,
+          pullRequest: openPullRequest,
+        });
         if (!thread) {
           const marker = `<!-- spec-lite-workflow:${workflow.id} -->`;
           // Reconciliation only covers an issue this account created whose response was lost, so it is
@@ -531,8 +660,8 @@ export async function publishDecision(
               `repos/${repo}/issues`,
               "POST",
               {
-                title: `spec-lite workflow ${workflow.id}`,
-                body: `${marker}\nWorkflow ${workflow.id}. Checkpoint answers require the exact decision ID.`,
+                title: describeWorkflow(workflow).title,
+                body: `${marker}\n${threadBody(workflow)}`,
               }
             )) as { number: number; html_url: string };
             if (!Number.isInteger(created.number))
@@ -575,7 +704,7 @@ export async function publishDecision(
           comment.body.includes(decision.publication!.marker)
         );
         if (!posted) {
-          const { body } = await publicationBody(decision);
+          const { body } = await publicationBody(decision, context);
           await visibility(store, host, repo, options.allowPublic);
           posted = (await api(
             store,

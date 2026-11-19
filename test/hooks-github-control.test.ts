@@ -474,3 +474,132 @@ describe("reply correlation, pagination and acceptance", () => {
     channel.delay = 0;
   });
 });
+
+/** A plan-mode checkpoint: one question per completed feature, on the plan's thread. */
+async function planCheckpoint(
+  github: Record<string, unknown> = {
+    target: "issue",
+    repo: "private/approvals",
+  }
+): Promise<ControlResult> {
+  await fs.outputFile(
+    path.join(root, ".spec-lite/plan_orders.md"),
+    [
+      "# Plan",
+      "",
+      "## 2. High-Level Features",
+      "",
+      "| Feature ID | Feature | Spec File | Status |",
+      "|---|---|---|---|",
+      "| FEAT-060 | earlier work | .spec-lite/features/FEAT-060/spec.md | [x] Complete |",
+      "| FEAT-061 | drshya foundations | .spec-lite/features/FEAT-061/spec.md | [x] Complete |",
+      "| FEAT-062 | billing | .spec-lite/features/FEAT-062/spec.md | [ ] Not started |",
+      "",
+    ].join("\n")
+  );
+  await fs.outputFile(
+    path.join(root, ".spec-lite/features/FEAT-061-drshya_foundations/spec.md"),
+    "# FEAT-061\n"
+  );
+  await fs.outputJson(path.join(root, ".spec-lite/hooks.json"), {
+    version: 1,
+    hooks: [
+      { name: "capture-baseline", enabled: false },
+      { name: "capture-changeset", enabled: false },
+      {
+        name: "ask",
+        type: "builtin",
+        builtin: "checkpoint",
+        events: ["implement.feature.post"],
+        options: {
+          question:
+            "FEAT-${feature.id} (${feature.name}) is implemented. What next?",
+          choices: {
+            review: { description: "Review it", skill: "review" },
+            continue: { description: "Accept as is", continue: true },
+          },
+          github,
+        },
+      },
+    ],
+  });
+  const pre = (await runEvent({
+    root,
+    event: "implement.pre",
+    tracked: true,
+    extra: { plan: ".spec-lite/plan_orders.md" },
+  })) as unknown as ControlResult;
+  return (await runEvent({
+    root,
+    event: "implement.feature.post",
+    tracked: true,
+    execution: pre.executionId,
+    featureId: "FEAT-061",
+    extra: { summary: "Added the drshya foundation" },
+  })) as unknown as ControlResult;
+}
+
+describe("the published thread reads like the work", () => {
+  it("names the plan in the issue and the feature in the question", async () => {
+    const question = await planCheckpoint();
+    expect(question.status).toBe("pending");
+    const created = channel.calls.find(
+      (c) => c.method === "POST" && /\/issues$/.test(c.endpoint)
+    );
+    expect(created).toBeDefined();
+    expect(created!.body!.title).toBe("Plan orders — spec-lite checkpoints");
+    expect(created!.body!.title).not.toContain("spec-lite workflow");
+    expect(created!.body!.body).toContain("**Plan:** Plan orders");
+    const comment = channel.calls.find(
+      (c) => c.method === "POST" && c.endpoint.endsWith("/comments")
+    );
+    const body = comment!.body!.body;
+    expect(body).toContain("**Feature:** FEAT-061 drshya_foundations");
+    expect(body).toContain("**Summary:** Added the drshya foundation");
+    expect(body).toContain("**Pull request:**");
+    expect(body).toContain("**Next in this plan:** FEAT-062 billing");
+    expect(body).not.toContain("FEAT-060 earlier work");
+    // The question explains what each answer does.
+    expect(body).toContain("keeps this run going");
+    expect(body).toContain("hands off to the `review` role");
+    // Runtime IDs stay out of the reader's way.
+    expect(body).not.toContain("Workflow w-");
+    expect(body).toContain(question.decisionId!);
+  });
+  it("links the pull request the run opened", async () => {
+    const branch = await git(root, ["branch", "--show-current"]);
+    channel.prs = [
+      {
+        number: 42,
+        html_url: "https://github.com/private/approvals/pull/42",
+        head: { ref: branch, repo: { full_name: "private/approvals" } },
+      },
+    ];
+    await planCheckpoint();
+    const comment = channel.calls.find(
+      (c) => c.method === "POST" && c.endpoint.endsWith("/comments")
+    );
+    expect(comment!.body!.body).toContain(
+      "**Pull request:** https://github.com/private/approvals/pull/42"
+    );
+  });
+  it("applies a remote continue answer on the last hook of its event", async () => {
+    const question = await planCheckpoint();
+    expect(question.status).toBe("pending");
+    channel.comments.push(reply(201, `/continue ${question.decisionId}`));
+    const applied = await next(root, question.decisionId!);
+    expect(applied.decision?.answer?.choice).toBe("continue");
+    const store = await Store.open(root);
+    const execution = await store.tx((tx) =>
+      tx.require("executions", question.executionId!)
+    );
+    // The run went on by itself: the question is closed and nothing waits.
+    expect(execution.waitingFor).toBeUndefined();
+    const decision = await store.tx((tx) =>
+      tx.require("decisions", question.decisionId!)
+    );
+    const event = await store.tx((tx) => tx.require("events", decision.event));
+    expect(event.status).toBe("completed");
+    expect(event.decision).toBeUndefined();
+  });
+});

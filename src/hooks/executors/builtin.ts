@@ -15,8 +15,9 @@ export async function runBuiltinHook(
 ): Promise<HookResult> {
   const start = Date.now();
   const handlerId = hook.builtin ?? hook.name;
-  const { ok, message, worktree } = await withProgramEnvironment(env, () =>
-    runBuiltin(handlerId, { root, payload: ctx.payload, hook })
+  const { ok, message, worktree, pullRequest } = await withProgramEnvironment(
+    env,
+    () => runBuiltin(handlerId, { root, payload: ctx.payload, hook })
   );
   return {
     name: hook.name,
@@ -26,5 +27,6 @@ export async function runBuiltinHook(
     durationMs: Date.now() - start,
     message,
     worktree,
+    pullRequest,
   };
 }

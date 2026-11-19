@@ -106,6 +106,7 @@
               "decision",
               "decision-resolved",
               "feature",
+              "pullRequest",
               "change",
               "task",
               "changes",

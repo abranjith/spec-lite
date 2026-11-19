@@ -29,6 +29,8 @@ export interface BuiltinContext {
 export interface BuiltinOutcome {
   message: string;
   worktree?: import("../types.js").WorktreeInfo;
+  /** The pull request this run opened or reused, when it opened one. */
+  pullRequest?: { url: string; number?: number; state?: string };
 }
 export type BuiltinHandler = (ctx: BuiltinContext) => Promise<BuiltinOutcome>;
 

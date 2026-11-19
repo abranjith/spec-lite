@@ -5,6 +5,7 @@ import {
   cleanupWorkflow,
   listWorkflows,
 } from "../hooks/builtins/worktree-lifecycle.js";
+import { closeWorkflow } from "../hooks/control/engine.js";
 
 async function listAction(options: { json?: boolean }): Promise<void> {
   try {
@@ -58,6 +59,11 @@ async function cleanupAction(
           ? chalk.yellow(line)
           : chalk.green(line)
       );
+    // The work is merged and gone: close the saved run, so no session meets
+    // a finished run that still looks like it holds its scope.
+    const closed = await closeWorkflow(process.cwd());
+    for (const id of closed)
+      console.log(chalk.green(`Closed finished run ${id}`));
     if (!done.length) console.log(chalk.dim("Nothing to clean up."));
   } catch (err) {
     console.log(chalk.red((err as Error).message));

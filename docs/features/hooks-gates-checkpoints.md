@@ -389,12 +389,30 @@ followed by feedback, which can continue on the next lines:
 
 ### What gets published
 
-Only what you list in `attach`. Attachments are workspace files, and runtime and
-credential files are never published. An attachment whose path comes from a
-template, such as `${plan.file}`, is published only when it resolves inside
-`.spec-lite/`. Otherwise its fingerprint still binds the answer, and the comment
-lists it as withheld. List a path literally in `attach` to publish it from
-elsewhere in the workspace. A collapsed attachment is still published content.
+The thread reads like the work, not like runtime state.
+
+- **The issue** carries the thread's identity: the plan or feature it belongs
+  to, and a line saying that questions are posted there. Its title names the
+  work — `Plan orders — spec-lite checkpoints` — never a workflow ID.
+- **The question** carries the run's context: the feature, the one-line
+  summary the role sent, the pull request when the run has one, and the
+  features the plan still owes. Every answer says what it does — "keeps this
+  run going", "ends this workflow here", "hands off to the `review` role" —
+  so a choice like `continue` is not a mystery.
+- The pull request is the run's own: the card links it when it exists, and
+  says that one opens when the run completes when it does not. In Plan Mode
+  the pull request opens at the end of the plan, so a per-feature question
+  says so.
+- A workflow ID stays in the hidden marker and in the reply command. A decision
+  ID appears only where a reply needs it.
+
+Only what you list in `attach` is published as content. Attachments are
+workspace files, and runtime and credential files are never published. An
+attachment whose path comes from a template, such as `${plan.file}`, is
+published only when it resolves inside `.spec-lite/`. Otherwise its fingerprint
+still binds the answer, and the comment lists it as withheld. List a path
+literally in `attach` to publish it from elsewhere in the workspace. A
+collapsed attachment is still published content.
 
 The whole comment, including metadata, has a 48 KiB budget. Long attachments
 are shortened with a note, and the answer stays bound to the full file's
@@ -430,6 +448,7 @@ runs `spec-lite next`.
 - **Wait briefly for a remote answer:** `spec-lite next <decision-id> --wait 60s` checks for up to 60 seconds per call, the maximum. A local answer is noticed within about a second; GitHub is checked at most every `pollSeconds`. If time runs out, the question is still pending; nothing is lost.
 - **Come back later:** the question, your answer, and the run's place are saved. Start a session and ask the agent to resume; it runs `spec-lite next` and continues from the saved state.
 - **A GitHub reply can't restart a closed session.** It's recorded, and it takes effect when a session next checks.
+- **A reply that continues or stops the run, given on the last hook of its event, is applied when `spec-lite next` collects it.** The run goes on by itself, because nothing is left for an agent to do. A reply that hands off to a skill, agent or prompt still waits for `spec-lite action start <id>`.
 
 State is shared by the worktrees of one clone, not across clones or machines. A
 delegated subagent returns its question to the parent run instead of waiting on
@@ -440,6 +459,16 @@ its own.
 `spec-lite next` lists everything waiting, blocked, or interrupted, with the
 exact command to fix it. Add `--all` to include finished history. The agent runs
 recovery commands only when you tell it to, and every one records your reason.
+
+What it lists is what needs a person:
+
+| State | What `next` says |
+|---|---|
+| A question is open | The question and its choices. The run is waiting for an answer, not stuck. |
+| An answer is recorded but not applied | The action to start: `spec-lite action start <action-id>`. |
+| A gate or hook was interrupted | The event and its recovery command. |
+| A run's session ended | The scope it held and the one command that releases it. The scope is released by itself when a new run asks for it. |
+| A run that is still going | Nothing. A healthy run is not reported. |
 
 | Situation | Command |
 |---|---|
@@ -470,6 +499,7 @@ commands are in the [CLI reference](../usage.md#action-and-decision-management).
 - **Starting an action.** Choosing a spec-lite role starts it with `spec-lite hook run <role>.pre --tracked --action <a-id>`. Continue, stop, and outside targets start with `spec-lite action start`. An action has at most one owner, and starting one twice doesn't duplicate the work.
 - **Resumed runs.** `execution recover --mode resume` hands the run's IDs to a new session, but doesn't stop the old one, so stop the old session first.
 - **Cleanup.** A workflow whose records are all finished and untouched for 30 days is pruned, at most once a day, when a role starts or `next` lists state. Paused, blocked, interrupted, or running work is kept. Temporary files expire after a day.
+- **Cleanup closes the run.** `spec-lite worktree cleanup <name>` ends the saved run of the worktree it removes: the run is closed, an open question is withdrawn, and the scope is free for the next run. Without it the merged work would still look like a run in progress.
 - **Dry runs** write no state, locks, logs, worktrees, or remote content.
 - **What an answer proves.** A recorded answer shows a choice was made through a channel you configured. A terminal prompt, or a GitHub reply from the same account the agent uses, doesn't prove an independent person made it; use `approvers` for that.
 

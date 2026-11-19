@@ -36,6 +36,7 @@ export type VarGroup =
   | "plan"
   | "change"
   | "report"
+  | "pullRequest"
   | "workflow"
   | "execution"
   | "action"
@@ -212,7 +213,7 @@ export const EVENT_CATALOG: readonly EventDefinition[] = [
     "implement",
     "post",
     "emitted",
-    ["summary"],
+    ["summary", "pullRequest"],
     "After implementation is finalized. Built-in changeset capture runs here."
   ),
   E(
@@ -280,7 +281,7 @@ export const EVENT_CATALOG: readonly EventDefinition[] = [
     "fix",
     "post",
     "emitted",
-    ["summary"],
+    ["summary", "pullRequest"],
     "After the fix and its regression test are verified. Built-in changeset capture runs here."
   ),
   E(

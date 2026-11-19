@@ -59,6 +59,8 @@ export interface Workflow {
   parent?: string;
   sourceRemote?: string;
   barrier?: string;
+  /** The pull request of this workflow, once one exists. */
+  pullRequest?: { url: string; number?: number; state?: string };
   createdAt: string;
 }
 export interface Execution {
@@ -72,6 +74,10 @@ export interface Execution {
   generation: number;
   status: "running" | "completed" | "stopped" | "replaced" | "interrupted";
   createdAt: string;
+  /** When this run last did something; used to tell a live run from an ended one. */
+  lastActivityAt?: string;
+  /** What this run waits for, when it cannot continue on its own. */
+  waitingFor?: { kind: "decision" | "action"; id: string };
   payload: HookPayload;
   events: Record<string, string>;
   bodyProduced?: boolean;

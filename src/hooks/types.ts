@@ -269,6 +269,8 @@ export interface HookPayload {
   };
   task?: { id?: string };
   changes?: ChangesPayload;
+  /** The pull request of this run, once one exists. */
+  pullRequest?: { url: string; number?: number; state?: string };
   /** Free-text summary supplied by the caller via --payload summary=… */
   summary?: string;
   /** Review verdict, present on review.verdict. */
@@ -293,6 +295,8 @@ export interface HookResult {
   worktree?: WorktreeInfo;
   /** For --dry-run: the fully resolved command/url/body/directive, with any ${env:...} values redacted. */
   preview?: string;
+  /** A builtin that opened or reused a pull request reports it here. */
+  pullRequest?: { url: string; number?: number; state?: string };
   /**
    * True when the hook could not be invoked at all — an unresolvable ${...}
    * reference, or a payload that fails the hook's payloadSchema. Contract

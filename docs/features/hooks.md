@@ -875,6 +875,8 @@ place a secret belongs: write an `Authorization` header as
 | `${feature.name}` | feature | Snake_case feature name. | `user_management` |
 | `${feature.dir}` | feature | Feature directory, workspace-relative. | `.spec-lite/features/FEAT-012-user_management` |
 | `${feature.spec}` | feature | Feature spec path, workspace-relative. | `.spec-lite/features/FEAT-012-user_management/spec.md` |
+| `${pullRequest.url}` | pullRequest | URL of the pull request of this run, once one exists; write `${pullRequest.url:-}`. | `https://github.com/acme/app/pull/42` |
+| `${pullRequest.number}` | pullRequest | Number of the pull request of this run, once one exists; write `${pullRequest.number:-}`. | `42` |
 | `${change.name}` | change | Change name from `--payload change=`, on Implement Change Mode runs. | `add-json-flag` |
 | `${task.id}` | task | Task identifier within a feature. | `TASK-003` |
 | `${changes.count}` | changes | Number of files in the captured changeset. | `12` |
@@ -920,7 +922,7 @@ Mode's doesn't), so a template relying on it needs
 | `feature.post` | feature | emitted | `summary` |
 | `feature.spec.post` | feature | emitted | `feature`, `summary` |
 | `implement.pre` | implement | emitted | — |
-| `implement.post` | implement | emitted | `summary` |
+| `implement.post` | implement | emitted | `summary`, `pullRequest` |
 | `implement.task.pre` | implement | emitted | `feature`, `task` |
 | `implement.task.post` | implement | emitted | `task` |
 | `implement.feature.post` | implement | emitted | `feature`, `changes`, `summary` |
@@ -928,7 +930,7 @@ Mode's doesn't), so a template relying on it needs
 | `review.post` | review | emitted | `report`, `verdict`, `summary` |
 | `review.verdict` | review | emitted | `report`, `verdict`, `summary` |
 | `fix.pre` | fix | emitted | — |
-| `fix.post` | fix | emitted | `summary` |
+| `fix.post` | fix | emitted | `summary`, `pullRequest` |
 | `write-unit-tests.pre` | write-unit-tests | planned | — |
 | `write-unit-tests.post` | write-unit-tests | planned | `summary` |
 | `write-integration-tests.pre` | write-integration-tests | planned | — |

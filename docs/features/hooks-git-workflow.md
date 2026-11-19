@@ -143,7 +143,7 @@ Besides `options`, a short entry may set only these, within the limits that
 | A YOLO run | YOLO | `yolo/20261006-store` | `.worktrees/yolo-20261006-store` |
 
 - **Names are stable.** They come from the feature directory, the plan file, the review report, or the YOLO Run ID, so a retry or a resumed session gets the same branch. A fix or a change uses the name the agent passes: your ticket ID when you give one.
-- **A plan or YOLO run is one branch.** Each feature builds on the previous ones, and the pull request opens when the whole run completes. A feature implemented on its own gets its own branch.
+- **A plan or YOLO run is one branch.** Each feature builds on the previous ones, and the pull request opens when the whole run completes. A feature implemented on its own gets its own branch. A question asked in the middle of a plan therefore has no pull request to link yet; the published question says that one opens when the run completes.
 - **Follow-up work joins its feature.** A fix or review remediation for a feature whose worktree still exists goes onto that branch and updates its pull request.
 - **Name format.** Names use lowercase letters, digits, and hyphens. Names longer than 60 characters end in a short hash.
 
@@ -164,7 +164,7 @@ nothing. Otherwise it:
 1. Removes the worktree. This is never forced; Git refuses if there are uncommitted changes.
 2. Deletes the local branch. Remote branches are left to your Git host.
 3. Resets specs that were copied from your main checkout while uncommitted, so your identical local copies don't block `git pull`. Files you've changed since are kept.
-4. Forgets the workflow. Starting the same work again creates a fresh branch from the start branch's current commit.
+4. Forgets the workflow. Starting the same work again creates a fresh branch from the start branch's current commit. The saved run of the removed worktree is closed too, so the next session does not meet a run that already finished.
 
 ## What the hooks guarantee
 

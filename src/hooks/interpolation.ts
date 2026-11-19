@@ -313,6 +313,25 @@ export const INTERPOLATION_VARS: readonly VarDefinition[] = [
     (c) => c.payload.feature?.spec
   ),
 
+  // --- pull request --------------------------------------------------------
+  V(
+    "pullRequest.url",
+    "pullRequest",
+    "URL of the pull request of this run, once one exists; write `${pullRequest.url:-}`.",
+    "https://github.com/acme/app/pull/42",
+    (c) => c.payload.pullRequest?.url
+  ),
+  V(
+    "pullRequest.number",
+    "pullRequest",
+    "Number of the pull request of this run, once one exists; write `${pullRequest.number:-}`.",
+    "42",
+    (c) =>
+      c.payload.pullRequest?.number === undefined
+        ? undefined
+        : String(c.payload.pullRequest.number)
+  ),
+
   // --- change --------------------------------------------------------------
   V(
     "change.name",
