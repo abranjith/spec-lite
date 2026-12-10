@@ -45,6 +45,7 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 | **TODO** | Curate an explicit backlog item | `.spec-lite/TODO.md` |
 | **Tool Helper** | Create/update live-context shell tools | `.spec-lite/tools/<tool>.sh` |
 | **Hook Helper** | Add, change, or debug hooks, gates, and checkpoints | `.spec-lite/hooks.json` |
+| **Skill Builder** | Create or edit a reusable workflow that uses spec-lite project context | `.spec-lite/skills/<name>/SKILL.md` |
 | **Document** | Orchestrate full, update, or targeted documentation | Configured doc set |
 | **Document Design** | Describe current architecture with Mermaid | `<docs-dir>/architecture.md` |
 | **Document Feature** | Document one implemented user feature | `<docs-dir>/features/<feature>.md` |

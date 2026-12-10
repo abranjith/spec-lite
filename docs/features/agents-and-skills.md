@@ -43,6 +43,7 @@ Use only the roles a task needs — nothing here is a required checklist.
 | `todo` | `spec-todo` | Backlog curator who records useful ideas without expanding the current task. |
 | `tool-help` | `spec-tool-help` | Toolsmith who creates reusable project-analysis scripts for other roles. |
 | `hook-help` | `spec-hook-help` | Hook specialist who adds, validates, and explains hooks, gates, and checkpoints. |
+| `skill-builder` | `spec-skill-builder` | Creates and edits repository-local skills that follow spec-lite project conventions. |
 
 Two reference prompts ship alongside them: `help` is the user-facing catalog, and
 `orchestrator` defines the shared precedence, naming, feature-ID, memory, and
@@ -111,6 +112,19 @@ like these.
 | `spec-todo` | "Add offline editing and push notifications to the product backlog without changing the current MVP." |
 | `spec-tool-help` | "Create a project tool that reports migration status and failed tests for use by other spec-lite roles." |
 | `spec-hook-help` | "Run the linter after every implementation and stop if it fails, then ask me before opening the pull request." |
+| `spec-skill-builder` | "Create a `check-release-readiness` skill that reads our release conventions and a feature spec, reports missing checks, and adds follow-ups to the backlog when I ask." |
+
+## Project skills
+
+Invoke `spec-skill-builder` like any bundled skill. With the generic provider,
+open `.spec-lite/prompts/spec-skill-builder.md`. The builder creates a workflow
+in `.spec-lite/skills/<name>/SKILL.md`. The generated skill reads project memory
+at run time, selects the plan, feature spec, or backlog entries it needs, and
+uses the existing spec-lite roles for writes those roles own.
+
+To run the example skill, ask your assistant, “Read and follow
+`.spec-lite/skills/check-release-readiness/SKILL.md` for `FEAT-001`.” You can share
+the generated skill by committing its directory with the project.
 
 ## Stack baselines
 

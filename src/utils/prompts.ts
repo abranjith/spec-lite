@@ -133,6 +133,11 @@ export const PROMPT_NAMES: Record<string, PromptNameEntry> = {
     agentName: "hook_helper",
     promptOnly: false,
   },
+  skill_builder: {
+    promptName: "skill_builder",
+    agentName: "skill_builder",
+    promptOnly: false,
+  },
 };
 
 /** Normalize a source, prompt, or CLI name to the catalog's underscore form. */
@@ -321,6 +326,12 @@ export const PROMPT_CATALOG: Record<
       "Adds, changes, validates and debugs hooks, gates and checkpoints in .spec-lite/hooks.json",
     output: ".spec-lite/hooks.json",
   },
+  skill_builder: {
+    title: "Skill Builder",
+    description:
+      "Creates and edits project-local skills that follow spec-lite project conventions",
+    output: ".spec-lite/skills/<name>/SKILL.md",
+  },
 };
 
 /**
@@ -479,6 +490,7 @@ const SKILL_ITEMS = new Set([
   "devops",
   "tool_help",
   "hook_help",
+  "skill_builder",
   "memorize",
   "plan_critic",
   "todo",

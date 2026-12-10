@@ -82,7 +82,7 @@ Brainstorm → Plan → Feature × N → Implement → Review → Integration Te
 
 **5 agents** — Brainstormer, Planner, Feature Planner, Architect, YOLO.
 
-**18 skills** — Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper.
+**19 skills** — Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper, Skill Builder.
 
 Personas, harness-by-harness selection, and example prompts for every role: [Agents and skills](docs/features/agents-and-skills.md).
 

@@ -35,6 +35,16 @@ describe("legacy workspace update", () => {
     // update also migrates the global hooks.json; never touch the real one.
     const home = path.join(root, "home");
     vi.spyOn(os, "homedir").mockReturnValue(home);
+    const localSkill = path.join(
+      root,
+      ".spec-lite",
+      "skills",
+      "release-check",
+      "SKILL.md"
+    );
+    const localSkillContent =
+      "---\nname: release-check\ndescription: Check release readiness.\n---\n\nRead the selected feature spec.\n";
+    await fs.outputFile(localSkill, localSkillContent, "utf8");
     const projectHooks = path.join(root, ".spec-lite", "hooks.json");
     const globalHooks = path.join(home, ".spec-lite", "hooks.json");
     await fs.outputJson(projectHooks, {
@@ -124,6 +134,12 @@ describe("legacy workspace update", () => {
           path.join(root, ".spec-lite", "prompts", "spec-document.md")
         )
       ).toBe(true);
+      expect(
+        await fs.pathExists(
+          path.join(root, ".github", "skills", "spec-skill-builder", "SKILL.md")
+        )
+      ).toBe(true);
+      expect(await fs.readFile(localSkill, "utf8")).toBe(localSkillContent);
 
       const config = await fs.readJson(path.join(root, ".spec-lite.json"));
       expect(config).toMatchObject({
