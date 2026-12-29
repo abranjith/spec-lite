@@ -582,7 +582,8 @@ async function acquireLock(file: string): Promise<void> {
           ? ` (process ${holder.pid} on ${holder.host})`
           : "";
       throw new Error(
-        `Another spec-lite hook is using this workflow${by}. Retry after it finishes. If no spec-lite process is running, remove the stale lock: ${file}`
+        `Another spec-lite hook is using this workflow${by}. Retry after it finishes. If no spec-lite process is running, remove the stale lock: ${file}`,
+        { cause: err }
       );
     }
   }

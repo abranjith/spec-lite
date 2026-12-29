@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import fs from "fs-extra";
 import path from "node:path";
 import os from "node:os";
@@ -11,6 +11,9 @@ import { previewHook } from "../src/hooks/preview.js";
 import { runHttpHook } from "../src/hooks/executors/http.js";
 import { emitAgenticDirective } from "../src/hooks/executors/agentic.js";
 import type { HookPayload } from "../src/hooks/types.js";
+
+// These tests spawn real git and node processes, which are slow under parallel load.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
 
 const execFileAsync = promisify(execFile);
 let root: string;

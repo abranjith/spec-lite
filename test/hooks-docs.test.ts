@@ -40,7 +40,8 @@ async function registryExamples(): Promise<Example[]> {
         value = JSON.parse(body);
       } catch (error) {
         throw new Error(
-          `${source}: a json block does not parse (${(error as Error).message}):\n${body}`
+          `${source}: a json block does not parse (${(error as Error).message}):\n${body}`,
+          { cause: error }
         );
       }
       const object = value as Record<string, unknown>;

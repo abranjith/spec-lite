@@ -213,12 +213,13 @@ describe("REV-001: global preservation", () => {
         }
       }
       await run(provider, "global");
+      // Read the backups once: rereading them per output is quadratic in file I/O.
+      const backups = await backupContents();
       for (const output of expected) {
         expect(await readContext(provider, output.file), output.file).toBe(
           output.context
         );
-        if (output.original)
-          expect(await backupContents()).toContain(output.original);
+        if (output.original) expect(backups).toContain(output.original);
         if (
           path.basename(output.file) === "SKILL.md" &&
           provider.alias !== "claude-code"

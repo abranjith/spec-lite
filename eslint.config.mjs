@@ -6,7 +6,13 @@ import prettier from "eslint-config-prettier";
 
 export default defineConfig(
   {
-    ignores: ["dist/**", "coverage/**", ".spec-lite/**", ".husky/**"],
+    ignores: [
+      "dist/**",
+      "coverage/**",
+      ".spec-lite/**",
+      ".husky/**",
+      ".github/**",
+    ],
   },
   {
     files: ["**/*.{js,mjs,cjs,ts}"],
