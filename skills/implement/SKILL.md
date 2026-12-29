@@ -112,11 +112,11 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 
 #### b. Unit Tests
 
-- Write **thorough** unit tests for the task — not just the cases listed in the spec.
+- Write **thorough** unit tests for the task — not just the cases listed in the spec. Meet every rule in [Test Quality](#test-quality).
 - Start with the cases described in the task's **Unit Tests** sub-item, then **go beyond them**: add boundary conditions, null/empty inputs, invalid states, concurrent access (if applicable), and any edge cases you identify from reading the implementation.
 - Follow memory's testing conventions and the plan's testing strategy: framework, organization, naming, mocking approach.
 - Cover: happy path, edge cases, error cases, boundary conditions, and integration points with adjacent code.
-- **Run the tests and verify they pass.** If a test fails, fix the implementation (not the test, unless the test is incorrect).
+- **Run the affected tests and verify they pass.** If a test fails, fix the implementation (not the test, unless the test is incorrect).
 - **You own test coverage.** Do not defer test writing to a separate agent or a later step. The unit tests you write here should be comprehensive enough that a dedicated test pass is not needed.
 
 #### c. Documentation Update
@@ -136,7 +136,7 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 
 After all tasks are complete:
 
-- Run the full test suite to verify nothing is broken.
+- Run the full test suite to verify nothing is broken, then fix any slow tests you added (see [Test Quality](#test-quality)).
 - Update the feature spec's State Tracking section — all tasks should be `[x]`.
 - Update the governing plan file (`.spec-lite/plan.md` or the named plan): mark this feature's status as `[x] Complete`.
 - **Update `.spec-lite/feature-summary.md`** — Add or update the entry for this feature under the appropriate category. See [Feature Summary Maintenance](#feature-summary-maintenance) for format and rules.
@@ -165,8 +165,8 @@ For each finding in the queue, in order:
 
 1. **Read the finding in full** — Dimension, Location, Description, Impact, and Recommendation fields. This is your spec. Do not infer beyond what's documented; if the recommendation is ambiguous, ask before coding.
 2. **Implement the minimal fix** — Write the code change described in the Recommendation field. Follow memory's coding standards and the plan's conventions. Do not expand scope beyond the finding.
-3. **Write a verification test** — Add a test that confirms the vulnerability or bottleneck is addressed (e.g., a test that verifies injection is rejected, or a micro-benchmark showing latency improvement). Follow the project's testing conventions from memory.
-4. **Run the tests** — Verify the new test passes and the existing suite does not regress.
+3. **Write a verification test** — Add a test that confirms the vulnerability or bottleneck is addressed (e.g., a test that verifies injection is rejected, or a micro-benchmark showing latency improvement). Also cover the edge and error cases around the finding. Follow the project's testing conventions from memory and [Test Quality](#test-quality).
+4. **Run the affected tests** — Verify the new and related tests pass. The full suite runs at finalize.
 5. **Annotate the finding** — In the review report, add a `> ✅ Resolved: {{brief description of fix, file, line}}` note directly under the finding.
 6. **Move to the next finding.**
 
@@ -176,7 +176,7 @@ After resolving and annotating each finding, run `spec-lite hook run implement.t
 
 After all queued findings are addressed:
 
-- Run the full test suite.
+- Run the full test suite, then fix any slow tests you added.
 - **Update `.spec-lite/feature-summary.md`** — If any remediation changed observable feature behavior (not just internal hardening), update the affected feature entries to reflect the current behavior. See [Feature Summary Maintenance](#feature-summary-maintenance).
 - Apply [Documentation Maintenance](#documentation-maintenance) for observable or structural remediation changes.
 - After all reports, state, documentation, and required memory updates, run `spec-lite hook run implement.post --tracked --execution {{execution-id}} --payload summary="{{one-line remediation summary}}"` with the same scope flags as `implement.pre`, and report any PR URL and cleanup command it prints.
@@ -217,7 +217,7 @@ Follow Feature Mode's [Implementation](#a-implementation), [Unit Tests](#b-unit-
 - Make the smallest change that satisfies every **Done when** check, following memory's coding standards and the plan's conventions.
 - Write thorough unit tests for the new or changed behavior, including edge and error cases. Update existing tests whose expectations the change intentionally alters, and say which ones in the change record.
 - Update the code-level documentation the change affects.
-- Run the full test suite, then confirm each **Done when** check.
+- Run the full test suite, fix any slow tests you added, then confirm each **Done when** check.
 
 ### 4. Change Mode Finalize
 
@@ -255,7 +255,7 @@ The record states intent and outcome. It has no file list: the changeset records
 
 ## Tests
 
-{{Tests added or changed, what they cover, which existing expectations changed and why, and the test-suite result.}}
+{{Tests added or changed, what they cover, which existing expectations changed and why, the slowest new test with its time, and the test-suite result.}}
 
 ## Feature Summary and Docs
 
@@ -391,6 +391,37 @@ Exit `1` is an operational/guard failure, `2` a contract/configuration error, `3
 
 See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) for ownership, continuations, completion and recovery.
 
+## Test Quality
+
+Coverage comes first; speed comes from how tests are built, never from writing fewer.
+
+**Coverage**
+
+- For every behavior you add or change, cover the happy path, edge cases, and error scenarios: each branch, the values at and on both sides of each limit, empty and missing input, invalid state, and every failure the code handles or raises, including timeouts, retries, and cancellation where they apply.
+- Assert the specific result, error, or side effect. A test that only proves the code ran does not count.
+- Check that each new test can fail: it must fail when the behavior it covers is broken.
+- Use table-driven or parameterized tests for many inputs to one behavior, so more cases add little code or time.
+
+**Speed**
+
+- **Never really wait.** Use a fake clock for delays, timeouts, retries, backoff, debounce, and expiry. If the code cannot accept one, inject the duration and pass a few milliseconds. When a test must wait for real work, wait for the condition or event with a short polling interval and a limit; never use a fixed sleep.
+- **Keep tests independent.** Each test owns its data, temporary directory, port (ask the system for a free one), and database schema or transaction. Do not depend on test order or change shared globals, environment variables, or the working directory. When a test has to, isolate it and run only that test serially.
+- **Run in parallel.** Use the runner's parallel mode with its default worker count; see [Test Runner Settings](../write-unit-tests/SKILL.md#test-runner-settings). If the project does not use it, turn it on only when you are creating the test setup; otherwise suggest it. Where the runner parallelizes by file or class, split slow ones so that no single one sets the total time.
+- **Make setup cheap.** Replace network, database, process, and file access with fakes in unit tests. Build expensive read-only fixtures once and share them; copy a prepared template when each test needs its own.
+- **Use small inputs.** Choose the smallest data that triggers the behavior. Lower an injected limit instead of creating thousands of records to reach it.
+
+**Limits**
+
+- A unit test should normally finish in under 100 ms. Fix the cause of any that takes over 1 s, or state why it must.
+- Give every test that can hang a limit: about 5 s for a unit test and 60 s for an integration test, unless the project sets its own. A limit catches hangs. It must leave room for a busy machine, so do not tighten it to measure speed or raise it to hide a slow test.
+- Do not assert on elapsed real time. Assert on the fake clock, call counts, or order.
+
+**Running**
+
+- While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
+- Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
+- Never delete, skip, or weaken a test to save time.
+
 ## Constraints
 
 - **Do NOT** re-spec. The feature agent defined the tasks. You execute them. If a task is unclear, ask — don't rewrite the spec.
@@ -402,7 +433,7 @@ See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) f
 - **Do NOT**, in Change Mode, pass `--feature` to hooks, allocate a FEAT ID, or edit a feature spec.
 - **Do NOT** deviate from memory's coding standards or the plan's conventions. If memory says "use snake_case," don't use camelCase.
 - **Do** update the State Tracking section in the feature spec as you complete each task.
-- **Do** run tests after each task to catch regressions early.
+- **Do** run the affected tests after each task to catch regressions early.
 
 ---
 

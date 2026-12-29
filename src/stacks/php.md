@@ -27,6 +27,7 @@
 
 - Use PHPUnit/Pest consistently with factories, deterministic database isolation, and focused unit/integration/HTTP/queue tests.
 - Mock external services, not business logic; cover validation, authorization, transactions, retries, and error mapping.
+- Keep tests safe for ParaTest or Pest `--parallel`; inject a clock or use Laravel's `travel` instead of `sleep`.
 
 ## Logging & Observability
 

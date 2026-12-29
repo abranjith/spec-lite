@@ -186,6 +186,7 @@ Always include these user-overridable baselines under the indicated sections:
 - **Security**: Validate and normalize input at trust boundaries.
 - **Security**: Apply least privilege and parameterized database queries.
 - **Testing**: Test observable behavior, keep tests deterministic, and cover edge/error paths.
+- **Testing**: Keep tests independent and parallel-safe; use fake clocks instead of real waits.
 - **Testing**: Follow stack-idiomatic naming/placement; ask before changing code for pre-existing failing tests.
 - **Performance**: Measure before optimizing; prevent N+1 access and unbounded loads.
 - **Dependencies**: Commit lockfiles, prefer stable/LTS releases, and audit known vulnerabilities.

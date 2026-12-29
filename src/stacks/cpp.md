@@ -28,6 +28,7 @@
 
 - Use one established framework plus sanitizers, static analysis, fuzzing, and property tests for parsers/invariants.
 - Test resource cleanup, error paths, concurrency, platform/ABI boundaries, and representative optimized builds.
+- Keep tests independent so `ctest -j` can run them in parallel; inject clocks instead of sleeping.
 
 ## Logging & Observability
 

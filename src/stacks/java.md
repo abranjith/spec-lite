@@ -32,6 +32,7 @@
 - Use JUnit 5, AssertJ, and Mockito at external seams; use focused Spring slices before full-context tests.
 - Use Testcontainers for behavior that depends on real database/broker semantics.
 - Test domain rules, validation, transactions, authorization, and concurrency/error boundaries deterministically.
+- Keep tests safe for JUnit parallel execution; inject `Clock` instead of sleeping, and use Awaitility for real async work.
 
 ## Logging & Observability
 

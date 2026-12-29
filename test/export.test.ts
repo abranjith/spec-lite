@@ -35,6 +35,27 @@ describe("combined prompt export", () => {
     ).toBe(true);
   });
 
+  it.each([
+    {
+      names: ["fix", "write-unit-tests"],
+      expected: "see [Test Runner Settings](#skill-write-unit-tests).",
+    },
+    {
+      names: ["fix"],
+      expected: "see Test Runner Settings (not included in this export).",
+    },
+  ])(
+    "exports the Test Quality link for $names",
+    async ({ names, expected }) => {
+      const sources = await loadAllSources();
+      const output = await buildCombinedExport(
+        resolveExportSources(sources, names, false),
+        sources
+      );
+      expect(output).toContain(expected);
+    }
+  );
+
   it("produces self-contained sections, anchors, and injected project context", async () => {
     const sources = await loadAllSources();
     const selected = resolveExportSources(

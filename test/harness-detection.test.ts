@@ -1,7 +1,7 @@
 import os from "node:os";
 import path from "node:path";
 import fs from "fs-extra";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClaudeCodeProvider } from "../src/providers/claude-code.js";
 import { CopilotProvider } from "../src/providers/copilot.js";
 import { CodexProvider } from "../src/providers/codex.js";
@@ -18,7 +18,16 @@ async function fixture(): Promise<string> {
   return directory;
 }
 
+// Detection reads the home directory and searches PATH. Point both at empty
+// directories, so results and speed do not depend on this machine.
+beforeEach(async () => {
+  vi.spyOn(os, "homedir").mockReturnValue(await fixture());
+  vi.stubEnv("PATH", await fixture());
+});
+
 afterEach(async () => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
   await Promise.all(
     temporaryDirectories.splice(0).map((directory) => fs.remove(directory))
   );
@@ -70,6 +79,30 @@ describe("harness detection", () => {
       marker: ".pi",
     });
   });
+
+  it("reports a harness command on PATH as a weak user signal", async () => {
+    const bin = await fixture();
+    const file = process.platform === "win32" ? "codex.cmd" : "codex";
+    await fs.outputFile(path.join(bin, file), "");
+    vi.stubEnv("PATHEXT", ".EXE;.CMD");
+    vi.stubEnv("PATH", [await fixture(), bin].join(path.delimiter));
+
+    const found = await new CodexProvider().detectHarnessUsage(await fixture());
+    expect(found).toEqual({
+      detected: true,
+      signals: [{ scope: "user", strength: "weak", marker: "codex on PATH" }],
+    });
+  });
+
+  it.each(["", "empty directory"])(
+    "detects nothing when PATH is %j and there are no markers",
+    async (kind) => {
+      vi.stubEnv("PATH", kind && (await fixture()));
+      expect(
+        await new CodexProvider().detectHarnessUsage(await fixture())
+      ).toEqual({ detected: false, signals: [] });
+    }
+  );
 
   it("never auto-detects the generic provider", async () => {
     const root = await fixture();

@@ -32,6 +32,7 @@
 - Use pytest with deterministic fixtures, behavior-focused names, and async plugins only when needed.
 - Mock external I/O at clear seams; use factories over brittle global fixtures.
 - Cover exception paths, validation boundaries, and representative integration behavior.
+- Keep tests safe for `pytest-xdist` (`-n auto`); use `time-machine`/`freezegun` or an injected clock and sleep instead of real delays.
 
 ## Logging & Observability
 

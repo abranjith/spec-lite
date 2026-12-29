@@ -27,6 +27,7 @@
 
 - Use RSpec or Minitest consistently, factories sparingly, deterministic DB isolation, and behavior-focused unit/request/job/system tests.
 - Mock external boundaries, cover authorization/validation/transactions/retries, and avoid brittle implementation assertions.
+- Keep tests safe for parallel workers (Rails `parallelize` or `parallel_tests`); use `travel_to` or Timecop instead of `sleep`.
 
 ## Logging & Observability
 

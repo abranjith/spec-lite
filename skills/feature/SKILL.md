@@ -125,7 +125,7 @@ Define tasks with TASK-IDs. A "vertical slice" is a thin, end-to-end implementat
 **Every task MUST include Implementation and Unit Tests; documentation is settings-aware:**
 
 1. **`[ ] Implementation`** — The actual code change (what files to create/modify, what logic to write).
-2. **`[ ] Unit Tests`** — Tests covering the implementation (specific test cases, edge cases to cover). List the key cases here; the **Write Unit Tests** skill can later expand these into comprehensive test suites with full edge-case coverage and coverage-exclusion configuration.
+2. **`[ ] Unit Tests`** — Tests covering the implementation: name the happy path, edge, and error cases to cover, and any clock, delay, or limit the code must accept so tests never really wait. List the key cases here; the **Write Unit Tests** skill can later expand these into comprehensive test suites with full edge-case coverage and coverage-exclusion configuration.
 3. **`[ ] Documentation Update`** — Include only when `.spec-lite.json.documentation.updateWithDevelopment` is `true`; direct **Document** update mode to the impacted feature/area. Do not prescribe ad-hoc README or architecture edits.
 
 > **User Override**: If the user explicitly requests skipping a sub-item (e.g., *"skip unit tests"*, *"no docs needed"*, *"skip documentation"*), **honor that request** — omit the sub-item from all tasks and add a note at the top of `## 5. Implementation Tasks`: `> ⚠️ Unit Tests / Documentation skipped per user request.` The user is always in control of scope.

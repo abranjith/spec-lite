@@ -27,6 +27,7 @@
 
 - Use JUnit 5/Kotest as established, coroutine test dispatchers, deterministic Flow/state assertions, and fakes at boundaries.
 - Add device/UI tests only for platform integration and critical user flows.
+- Keep tests safe for parallel execution; use `runTest` virtual time instead of real delays.
 
 ## Logging & Observability
 

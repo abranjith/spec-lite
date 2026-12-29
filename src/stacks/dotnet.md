@@ -32,6 +32,7 @@
 - Use xUnit/NUnit/MSTest consistently with fluent assertions where established; test behavior and contracts.
 - Prefer fakes at infrastructure seams and `WebApplicationFactory`/Testcontainers for integration behavior.
 - Cover cancellation, validation, authorization, error mapping, and concurrency-sensitive paths.
+- Keep tests safe for the framework's parallel mode; inject `TimeProvider` and use `FakeTimeProvider` instead of real delays.
 
 ## Logging & Observability
 

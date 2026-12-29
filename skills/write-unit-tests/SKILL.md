@@ -93,7 +93,7 @@ Design and generate comprehensive unit tests that verify individual units of beh
 
 ## Coverage Intelligence: What to Test vs. What to Skip
 
-A key differentiator of this skill is knowing **what NOT to test**. Wasting time on boilerplate coverage is worse than having a gap in meaningful coverage.
+Cover every behavior thoroughly. Skip only code that has none.
 
 ### DO Test (Logic-Bearing Code)
 
@@ -143,6 +143,58 @@ When excluding files from coverage, add a brief comment explaining why:
 
 ---
 
+## Test Quality
+
+Coverage comes first; speed comes from how tests are built, never from writing fewer.
+
+**Coverage**
+
+- For every behavior you add or change, cover the happy path, edge cases, and error scenarios: each branch, the values at and on both sides of each limit, empty and missing input, invalid state, and every failure the code handles or raises, including timeouts, retries, and cancellation where they apply.
+- Assert the specific result, error, or side effect. A test that only proves the code ran does not count.
+- Check that each new test can fail: it must fail when the behavior it covers is broken.
+- Use table-driven or parameterized tests for many inputs to one behavior, so more cases add little code or time.
+
+**Speed**
+
+- **Never really wait.** Use a fake clock for delays, timeouts, retries, backoff, debounce, and expiry. If the code cannot accept one, inject the duration and pass a few milliseconds. When a test must wait for real work, wait for the condition or event with a short polling interval and a limit; never use a fixed sleep.
+- **Keep tests independent.** Each test owns its data, temporary directory, port (ask the system for a free one), and database schema or transaction. Do not depend on test order or change shared globals, environment variables, or the working directory. When a test has to, isolate it and run only that test serially.
+- **Run in parallel.** Use the runner's parallel mode with its default worker count; see [Test Runner Settings](../write-unit-tests/SKILL.md#test-runner-settings). If the project does not use it, turn it on only when you are creating the test setup; otherwise suggest it. Where the runner parallelizes by file or class, split slow ones so that no single one sets the total time.
+- **Make setup cheap.** Replace network, database, process, and file access with fakes in unit tests. Build expensive read-only fixtures once and share them; copy a prepared template when each test needs its own.
+- **Use small inputs.** Choose the smallest data that triggers the behavior. Lower an injected limit instead of creating thousands of records to reach it.
+
+**Limits**
+
+- A unit test should normally finish in under 100 ms. Fix the cause of any that takes over 1 s, or state why it must.
+- Give every test that can hang a limit: about 5 s for a unit test and 60 s for an integration test, unless the project sets its own. A limit catches hangs. It must leave room for a busy machine, so do not tighten it to measure speed or raise it to hide a slow test.
+- Do not assert on elapsed real time. Assert on the fake clock, call counts, or order.
+
+**Running**
+
+- While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
+- Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
+- Never delete, skip, or weaken a test to save time.
+
+## Test Runner Settings
+
+Follow the project's existing runner and version. Check the current documentation before you add a setting. Fake clocks often apply to a whole test file or process, so do not combine one with concurrent tests that share it.
+
+| Ecosystem | Parallel runs | Control time with | Stop early / find slow tests |
+|---|---|---|---|
+| **Vitest** | Files by default; `describe.concurrent` within a file, only for async tests that share no state | `vi.useFakeTimers()` | `--bail=1` / `slowTestThreshold` |
+| **Jest** | Files by default; avoid `--runInBand` | `jest.useFakeTimers()` | `--bail` / `--verbose` |
+| **pytest** | `pytest-xdist`: `-n auto` | `time-machine` or `freezegun`; patch or inject `sleep` | `-x` / `--durations=10` |
+| **Go** | Packages by default; `t.Parallel()` within a package, not with `t.Setenv` or `t.Chdir` | `testing/synctest` or an injected clock | `-failfast` / `-json` |
+| **.NET** | xUnit: test classes by default. NUnit: `[Parallelizable]`. MSTest: `[assembly: Parallelize]` | `TimeProvider` with `FakeTimeProvider` | xUnit: `stopOnFail` / `--logger "console;verbosity=normal"` |
+| **JUnit 5** | `junit.jupiter.execution.parallel.enabled=true`, plus a concurrent default mode | Injected `Clock`; Awaitility for real async work | Gradle `--fail-fast` / the build's test report |
+| **Kotlin** | As JUnit 5 | `runTest` with virtual time | As JUnit 5 |
+| **Rust** | Threads by default; `cargo nextest` for a process per test | `tokio::time::pause()` or an injected clock | nextest stops on failure by default / `slow-timeout` |
+| **C++** | `ctest -j`; one CTest entry per test, or shards | Injected clock | `--stop-on-failure` / CTest times |
+| **Ruby** | Rails: `parallelize`. RSpec: the `parallel_tests` gem | `travel_to` or Timecop | RSpec: `--fail-fast` / `--profile` |
+| **PHP** | ParaTest, or Pest `--parallel` | Injected PSR-20 clock; Laravel `travel()` | `--stop-on-failure` / Pest `--profile` |
+| **Swift** | Swift Testing: by default. XCTest: `swift test --parallel` | Injected `Clock` | The test report |
+
+---
+
 ## Process
 
 ### 1. Analyze the Source Code
@@ -177,6 +229,7 @@ For each testable unit, design test cases using the following categories:
 | **Boundary Conditions** | Off-by-one, exactly-at-limit, just-over-limit, zero, negative |
 | **State Transitions** | Before/after states for stateful objects, idempotency checks |
 | **Guard Clauses** | Early returns, precondition checks, authorization gates |
+| **Time & Concurrency** | Timeouts, retries, backoff, expiry, cancellation, and overlapping calls, driven by a fake clock or a controlled order |
 
 ### 4. Generate Tests
 
@@ -188,6 +241,7 @@ For each test case:
 - Mock **external dependencies** (database, HTTP, file system) — keep the test isolated.
 - Test **one behavior per test** — a test name should describe exactly what it verifies.
 - Include **negative tests** — what happens when things go wrong?
+- Meet every rule in [Test Quality](#test-quality).
 
 ### 5. Map to Feature Spec *(Mode B only)*
 
@@ -261,7 +315,7 @@ After classifying files:
 
 #### Test: {{test_name}}
 - **TASK-ID**: TASK-{{id}}
-- **Category**: {{Happy Path / Edge Case / Error Case / Boundary Condition / State Transition / Guard Clause}}
+- **Category**: {{Happy Path / Edge Case / Error Case / Boundary Condition / State Transition / Guard Clause / Time & Concurrency}}
 - **Unit Under Test**: `{{function_or_method_name}}`
 - **Setup**: {{what mocks or fixtures are needed}}
 - **Input**: {{the input values or state}}
@@ -309,12 +363,14 @@ After classifying files:
 ## Run Instructions
 
 ```bash
-{{command to run unit tests — e.g., "npm run test:unit" or "pytest tests/unit/"}}
+{{command to run unit tests, in parallel where the project supports it — e.g., "npm run test:unit" or "pytest -n auto tests/unit/"}}
 ```
 
 ```bash
 {{command to run coverage — e.g., "npm run test:coverage" or "pytest --cov=src tests/unit/"}}
 ```
+
+**Run time**: {{total time}}. **Slowest new tests**: {{test and time; the reason for any unit test over 1 s}}
 ```
 
 ---
@@ -331,7 +387,7 @@ After classifying files:
 - **Do** test every meaningful branch — aim for branch coverage, not just line coverage.
 - **Do** reference TASK-IDs from the feature spec so coverage can be traced back to requirements.
 - **Do** update coverage configuration to exclude files with no testable behavior.
-- **Do** design for CI — tests should run fast, in isolation, with no manual setup required.
+- **Do** design for CI — tests should run in parallel, in isolation, with no manual setup required.
 
 ---
 

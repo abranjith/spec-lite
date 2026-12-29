@@ -32,6 +32,7 @@
 - Use unit, integration, and doc tests; test all relevant feature combinations.
 - Use property/fuzz testing for parsers/invariants and trait-based fakes at I/O seams.
 - Keep tests deterministic and run Miri/sanitizers where unsafe code warrants them.
+- Keep tests independent, since `cargo test` runs them on parallel threads; use `tokio::time::pause` or an injected clock instead of real delays.
 
 ## Logging & Observability
 

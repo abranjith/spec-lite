@@ -90,7 +90,9 @@ For each test case:
 - Use realistic test data (not `"foo"`, `"bar"`, `"test"`).
 - Set up necessary fixtures (database state, mock external services, test users).
 - Assert on both the return value AND side effects (database state, emitted events, audit logs).
-- Clean up after the test (or use transactions/containers for isolation).
+- Start containers and services once per run. Isolate each test with a transaction, its own schema, or unique keys, and clean up what remains.
+- Wait on readiness checks and observable results, never on fixed sleeps.
+- Meet every rule in [Test Quality](#test-quality).
 
 ### 4. Map to Feature Spec
 
@@ -172,6 +174,8 @@ test("should update user profile and persist to database", async () => { ... });
 ```bash
 {{command to run these tests — e.g., "npm run test:integration" or "pytest tests/integration/"}}
 ```
+
+**Run time**: {{total time}}. **Slowest new tests**: {{test and time}}
 ```
 
 ---
@@ -179,6 +183,37 @@ test("should update user profile and persist to database", async () => { ... });
 ## Project Tools
 
 If `.spec-lite/tools/` exists, list it, read each script's header comment, and run relevant tools to gather live context before and during work. Never modify those tools; use the **Tool Helper** skill for changes.
+
+## Test Quality
+
+Coverage comes first; speed comes from how tests are built, never from writing fewer.
+
+**Coverage**
+
+- For every behavior you add or change, cover the happy path, edge cases, and error scenarios: each branch, the values at and on both sides of each limit, empty and missing input, invalid state, and every failure the code handles or raises, including timeouts, retries, and cancellation where they apply.
+- Assert the specific result, error, or side effect. A test that only proves the code ran does not count.
+- Check that each new test can fail: it must fail when the behavior it covers is broken.
+- Use table-driven or parameterized tests for many inputs to one behavior, so more cases add little code or time.
+
+**Speed**
+
+- **Never really wait.** Use a fake clock for delays, timeouts, retries, backoff, debounce, and expiry. If the code cannot accept one, inject the duration and pass a few milliseconds. When a test must wait for real work, wait for the condition or event with a short polling interval and a limit; never use a fixed sleep.
+- **Keep tests independent.** Each test owns its data, temporary directory, port (ask the system for a free one), and database schema or transaction. Do not depend on test order or change shared globals, environment variables, or the working directory. When a test has to, isolate it and run only that test serially.
+- **Run in parallel.** Use the runner's parallel mode with its default worker count; see [Test Runner Settings](../write-unit-tests/SKILL.md#test-runner-settings). If the project does not use it, turn it on only when you are creating the test setup; otherwise suggest it. Where the runner parallelizes by file or class, split slow ones so that no single one sets the total time.
+- **Make setup cheap.** Replace network, database, process, and file access with fakes in unit tests. Build expensive read-only fixtures once and share them; copy a prepared template when each test needs its own.
+- **Use small inputs.** Choose the smallest data that triggers the behavior. Lower an injected limit instead of creating thousands of records to reach it.
+
+**Limits**
+
+- A unit test should normally finish in under 100 ms. Fix the cause of any that takes over 1 s, or state why it must.
+- Give every test that can hang a limit: about 5 s for a unit test and 60 s for an integration test, unless the project sets its own. A limit catches hangs. It must leave room for a busy machine, so do not tighten it to measure speed or raise it to hide a slow test.
+- Do not assert on elapsed real time. Assert on the fake clock, call counts, or order.
+
+**Running**
+
+- While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
+- Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
+- Never delete, skip, or weaken a test to save time.
 
 ## Constraints
 

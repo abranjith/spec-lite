@@ -32,6 +32,7 @@
 - Use table-driven tests and subtests where they improve coverage/readability; test behavior with standard `testing` first.
 - Use small fakes at interfaces and real services for protocol/database integration tests.
 - Run `go test -race ./...` for concurrency-sensitive changes and fuzz parsers/boundaries where useful.
+- Call `t.Parallel()` in independent tests; use `testing/synctest` or an injected clock instead of `time.Sleep`.
 
 ## Logging & Observability
 

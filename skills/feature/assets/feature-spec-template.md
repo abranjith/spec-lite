@@ -49,7 +49,7 @@ Features or infrastructure that must exist before this feature can be implemente
 ### TASK-{{number}}: {{description}}
 
 - [ ] **Implementation**: {{what to code — files, logic, approach, and the UX-### decisions it delivers, if any}}
-- [ ] **Unit Tests**: {{specific test cases to write}}
+- [ ] **Unit Tests**: {{specific test cases to write — happy path, edge, and error cases}}
 - [ ] **Documentation Update**: Invoke **Document** update mode for {{feature/area}}. {{Include only when `.spec-lite.json.documentation.updateWithDevelopment` is true.}}
 - **Verify**: {{how to verify this task is done}}
 

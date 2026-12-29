@@ -27,6 +27,7 @@
 
 - Use Swift Testing/XCTest consistently, inject clocks/network/storage, and test async cancellation/error/state transitions deterministically.
 - Reserve UI tests for critical platform/user integration.
+- Keep tests independent, since Swift Testing runs them in parallel; use an injected `Clock` instead of `Task.sleep`.
 
 ## Logging & Observability
 

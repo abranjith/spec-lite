@@ -243,6 +243,45 @@ describe("markdown source integrity", () => {
     expect(withHooks.sort()).toEqual([...hookWiredRoles].sort());
   });
 
+  it("gives exactly the test-writing skills the same Test Quality section", async () => {
+    const files = [
+      ...(await markdownFiles(agentsRoot)),
+      ...(await markdownFiles(skillsRoot)),
+    ];
+    const sections = new Map<string, string>();
+    for (const file of files) {
+      const section = extractSection(
+        await fs.readFile(file, "utf8"),
+        "## Test Quality"
+      );
+      if (section !== null)
+        sections.set(path.basename(path.dirname(file)), section);
+    }
+
+    expect([...sections.keys()].sort()).toEqual([
+      "fix",
+      "implement",
+      "write-integration-tests",
+      "write-unit-tests",
+    ]);
+    const canonical = sections.get("write-unit-tests");
+    for (const [name, section] of sections)
+      expect(section, name).toBe(canonical);
+  });
+
+  it("links Test Quality to a section that exists", async () => {
+    const skill = await fs.readFile(
+      path.join(skillsRoot, "write-unit-tests", "SKILL.md"),
+      "utf8"
+    );
+    expect(skill).toContain(
+      "(../write-unit-tests/SKILL.md#test-runner-settings)"
+    );
+    expect(extractSection(skill, "## Test Runner Settings")).toContain(
+      "| Ecosystem | Parallel runs |"
+    );
+  });
+
   it("includes project-context markers in every agent and skill", async () => {
     const rootFiles = [
       ...(await directoryNames(agentsRoot)).map((name) =>

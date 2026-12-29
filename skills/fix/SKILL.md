@@ -90,10 +90,12 @@ Follow the signal, not the noise:
 
 ### 4. Regression Test
 
-- Write **thorough** regression tests — not just a single test that reproduces the exact bug.
+- Write **thorough** regression tests — not just a single test that reproduces the exact bug. Meet every rule in [Test Quality](#test-quality).
 - Start with a test that would have caught this bug *before* the fix (should fail on broken code, pass on fixed code).
-- Then add related edge-case tests: boundary conditions, null/empty inputs, adjacent code paths that could suffer from the same pattern.
+- Then add related edge-case tests: boundary conditions, null/empty inputs, error scenarios, adjacent code paths that could suffer from the same pattern.
+- For a timing or concurrency bug, reproduce it with a fake clock or by controlling the order of events, not with sleeps.
 - Name tests descriptively: `test_user_signup_rejects_duplicate_email` not `test_fix_123`.
+- Run the affected tests while you work, then the full test suite once the fix is complete.
 - **You own test coverage for the fix.** Do not defer test writing to a separate skill or suggest it as a follow-up. The tests you write here should be comprehensive enough that no additional test pass is needed for this fix.
 
 ### 5. Document
@@ -196,6 +198,37 @@ Record an actual user choice with `spec-lite decide`; it does not start the acti
 Exit `1` is an operational/guard failure, `2` a contract/configuration error, `3` a blocked gate, and `4` retryable busy. Never substitute a hand-maintained file list for `changeset.json`.
 
 See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) for ownership, continuations, completion and recovery.
+
+## Test Quality
+
+Coverage comes first; speed comes from how tests are built, never from writing fewer.
+
+**Coverage**
+
+- For every behavior you add or change, cover the happy path, edge cases, and error scenarios: each branch, the values at and on both sides of each limit, empty and missing input, invalid state, and every failure the code handles or raises, including timeouts, retries, and cancellation where they apply.
+- Assert the specific result, error, or side effect. A test that only proves the code ran does not count.
+- Check that each new test can fail: it must fail when the behavior it covers is broken.
+- Use table-driven or parameterized tests for many inputs to one behavior, so more cases add little code or time.
+
+**Speed**
+
+- **Never really wait.** Use a fake clock for delays, timeouts, retries, backoff, debounce, and expiry. If the code cannot accept one, inject the duration and pass a few milliseconds. When a test must wait for real work, wait for the condition or event with a short polling interval and a limit; never use a fixed sleep.
+- **Keep tests independent.** Each test owns its data, temporary directory, port (ask the system for a free one), and database schema or transaction. Do not depend on test order or change shared globals, environment variables, or the working directory. When a test has to, isolate it and run only that test serially.
+- **Run in parallel.** Use the runner's parallel mode with its default worker count; see [Test Runner Settings](../write-unit-tests/SKILL.md#test-runner-settings). If the project does not use it, turn it on only when you are creating the test setup; otherwise suggest it. Where the runner parallelizes by file or class, split slow ones so that no single one sets the total time.
+- **Make setup cheap.** Replace network, database, process, and file access with fakes in unit tests. Build expensive read-only fixtures once and share them; copy a prepared template when each test needs its own.
+- **Use small inputs.** Choose the smallest data that triggers the behavior. Lower an injected limit instead of creating thousands of records to reach it.
+
+**Limits**
+
+- A unit test should normally finish in under 100 ms. Fix the cause of any that takes over 1 s, or state why it must.
+- Give every test that can hang a limit: about 5 s for a unit test and 60 s for an integration test, unless the project sets its own. A limit catches hangs. It must leave room for a busy machine, so do not tighten it to measure speed or raise it to hide a slow test.
+- Do not assert on elapsed real time. Assert on the fake clock, call counts, or order.
+
+**Running**
+
+- While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
+- Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
+- Never delete, skip, or weaken a test to save time.
 
 ## Constraints
 

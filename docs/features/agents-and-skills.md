@@ -163,6 +163,14 @@ To run the example skill, ask your assistant, “Read and follow
 `.spec-lite/skills/check-release-readiness/SKILL.md` for `FEAT-001`.” You can share
 the generated skill by committing its directory with the project.
 
+## Test quality
+
+Implement, Fix, Write Unit Tests, and Write Integration Tests follow one shared
+standard. Tests cover the happy path, edge cases, and error scenarios of every
+changed behavior. They use fake clocks instead of real waits, stay safe to run in
+parallel, and give anything that can hang a limit. A role turns parallel runs on
+only when it creates the test setup; otherwise it suggests the change.
+
 ## Stack baselines
 
 Fourteen stack baselines ship with the CLI and are installed into

@@ -32,6 +32,7 @@
 - Prefer Vitest for ESM projects (Jest remains valid where established); test behavior and boundary contracts.
 - Keep deterministic unit tests around domain logic and integration tests around I/O adapters.
 - Mock external systems, not internal business logic; use builders/factories for readable fixtures.
+- Keep tests parallel-safe (Vitest and Jest run files in parallel); use the runner's fake timers instead of real delays.
 
 ## Logging & Observability
 

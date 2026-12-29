@@ -27,6 +27,7 @@
 
 - Use the Angular test environment with behavior-focused component/service tests and Playwright/Cypress for critical flows.
 - Test signals/observables with deterministic schedulers where needed and mock HTTP/external boundaries.
+- Keep tests parallel-safe; use the runner's fake timers, or `fakeAsync`/`tick` in zone-based tests, instead of real delays.
 
 ## Logging & Observability
 

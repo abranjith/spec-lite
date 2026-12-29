@@ -72,7 +72,7 @@ Consolidated reviews cover every dimension below. For an explicitly requested vu
 
 | Dimension | Required analysis |
 |---|---|
-| **Code** | Spec correctness, conformance to the UX design record when the spec or plan names one, edge cases, concurrency, error handling, architecture boundaries, readability, idioms, maintainability, and meaningful test coverage |
+| **Code** | Spec correctness, conformance to the UX design record when the spec or plan names one, edge cases, concurrency, error handling, architecture boundaries, readability, idioms, maintainability, meaningful test coverage, and tests that avoid real waits, shared state, and missing limits |
 | **Security** | Quick threat model, authentication/authorization, trust boundaries, input handling, data protection, infrastructure risk, plus the always-run SQLi/XSS/CSRF, secrets, and dependency vulnerability checks |
 | **Performance** | Critical path, expected scale, algorithmic cost, I/O, database access, memory, concurrency, caching, and frontend cost where applicable |
 
