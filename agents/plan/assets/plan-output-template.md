@@ -65,6 +65,10 @@ Fill in this template when producing your final output:
 
 ## 5. Interface Design
 
+**UX Design**: {{`.spec-lite/ux_design.md` or `.spec-lite/ux_design_<name>.md`, or "none"}}
+
+> When a UX design record exists, it is authoritative for the surface it covers. Do not repeat it here; list only what it leaves out.
+
 {{Adapt to project type:}}
 {{- For APIs: endpoints, methods, descriptions}}
 {{- For CLIs: commands, subcommands, flags}}

@@ -263,7 +263,7 @@ export function generateCodexAgentsBlock(
     "This project uses [spec-lite](https://github.com/abranjith/spec-lite) agent and skill prompts",
     "for structured software engineering workflows.",
     "",
-    "Typical flow: brainstorm → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
+    "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
     "",
   ];
 

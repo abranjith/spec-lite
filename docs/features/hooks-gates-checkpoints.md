@@ -268,6 +268,42 @@ your order-`100` hooks, `commit-progress`, and webhooks. The default `order` of
 An event can have only one checkpoint or [hand-off hook](hooks.md#hand-offs-skill-agent-and-prompt).
 Checkpoints can't subscribe to `checkpoint.*` or `hook.error`.
 
+### Example: approve a design
+
+This asks for your approval after [UX Design](agents-and-skills.md#designing-the-experience)
+writes its record, then starts the plan. The record is `${report.file}`:
+
+```json
+{
+  "name": "approve-design",
+  "events": ["ux-design.post"],
+  "type": "builtin",
+  "builtin": "checkpoint",
+  "options": {
+    "question": "Design ready: ${summary}. What next?",
+    "attach": ["${report.file}"],
+    "choices": {
+      "plan": {
+        "description": "Approve it and plan the work",
+        "agent": "plan",
+        "args": "Create a plan that follows ${report.file}"
+      },
+      "refine": {
+        "description": "Change the design",
+        "skill": "ux-design",
+        "args": "Refine ${report.file} using the feedback"
+      },
+      "stop": {
+        "description": "Stop here",
+        "stop": true
+      }
+    }
+  }
+}
+```
+
+The checkpoint also runs after a UX critique, where `${report.file}` is the critique.
+
 ## Automatic answers and loop limits
 
 ### Rules

@@ -91,6 +91,22 @@ export const EVENT_CATALOG: readonly EventDefinition[] = [
     "After .spec-lite/brainstorm.md is written."
   ),
   E(
+    "ux-design.pre",
+    "ux-design",
+    "pre",
+    "emitted",
+    [],
+    "Before a UX design, refinement, or critique begins."
+  ),
+  E(
+    "ux-design.post",
+    "ux-design",
+    "post",
+    "emitted",
+    ["report", "summary"],
+    "After the UX design record or critique is written; `report` is that file."
+  ),
+  E(
     "plan.pre",
     "plan",
     "pre",

@@ -67,12 +67,14 @@ The first command installs the reusable roles for the harnesses you use; the sec
 Run the full flow for a new application, or just the part a task needs:
 
 ```text
-Brainstorm → Plan → Feature × N → Implement → Review → Integration Tests → Document
+Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Document
 ```
 
 | Situation | Suggested workflow |
 |---|---|
 | Clear idea for a new project | Plan → Feature → Implement → Review |
+| New UI, API, CLI, or SDK where usability matters | UX Design → Plan → Feature → Implement → Review |
+| Something that works but is awkward to use | UX Design (Critique) → Implement → Review |
 | One focused enhancement | Feature Planner → Implement → Review → Document Update |
 | Small change to existing behavior | Implement (Change Mode) → Review |
 | Existing defect or refactor | Fix → Review |
@@ -82,7 +84,7 @@ Brainstorm → Plan → Feature × N → Implement → Review → Integration Te
 
 **5 agents** — Brainstormer, Planner, Feature Planner, Architect, YOLO.
 
-**19 skills** — Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper, Skill Builder.
+**20 skills** — UX Design, Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper, Skill Builder.
 
 Personas, harness-by-harness selection, and example prompts for every role: [Agents and skills](docs/features/agents-and-skills.md).
 

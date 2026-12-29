@@ -262,4 +262,4 @@ See [example interactions](references/example-interactions.md) for substantive i
 
 ## What's Next?
 
-Follow the orchestrator format. Suggest **Plan** using this brainstorm and **Memorize** only for durable conventions not already captured.
+Follow the orchestrator format. Suggest **Plan** using this brainstorm, **UX Design** first when how the product is used matters most, and **Memorize** only for durable conventions not already captured.

@@ -42,9 +42,19 @@ Reconcile these references with `spec-lite next` before resuming. They describe 
 
 | Phase | Name | Enabled |
 |-------|------|---------|
+| 1 | UX Design | yes |
 | 3 | Review | yes |
 | 5 | Integration Tests | yes |
 | 6 | Documentation | yes |
+
+## UX Design
+
+**Answers**: {{taste and usage answers, or "designer's choice"}}
+**External design tools allowed**: yes | no
+
+| Record | Status |
+|--------|--------|
+| `.spec-lite/ux_design.md` | [ ] Not started \| [x] Complete \| N/A |
 
 ## Progress: plan_<name>.md
 

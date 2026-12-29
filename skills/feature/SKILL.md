@@ -40,6 +40,7 @@ Before starting, you MUST read the following artifacts and incorporate their dec
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/plan.md` or `.spec-lite/plan_<name>.md`** (mandatory) — The technical blueprint. Contains the feature list, data model, interface design, and any plan-specific overrides to memory. All implementation decisions must align with this plan. If multiple plan files exist in `.spec-lite/`, ask the user which plan applies.
 - **`.spec-lite/data_model.md`** (if exists) — **The authoritative relational data model** produced by the Build Data Model skill. Contains concrete table definitions, column types, constraints, indexes, and relationships. If this file exists, use it as the definitive schema source for this feature — do NOT re-design the data model from scratch. If it does not exist, design the granular data model yourself as described in the Objective section.
+- **`.spec-lite/ux_design.md`** or **`.spec-lite/ux_design_<name>.md`** (if exists) — The design record produced by the **UX Design** skill, authoritative for the UI, API, CLI, or SDK surface it covers. Use the one the plan names. For UI, also read `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md`.
 - **`.spec-lite/feature-summary.md`** (if exists) — The current-state summary of all implemented features, organized by category. If this file exists, use it to understand **what has already been built and how it currently behaves**. This helps you identify dependencies, avoid conflicts with existing behavior, and understand the baseline your feature builds on. Do NOT treat it as a spec — it's a reflection of implemented reality.
 - **`.spec-lite.json`** (if present) — Read documentation settings to decide whether tasks include a Documentation Update sub-item.
 - **`.spec-lite/brainstorm.md`** (optional) — Business goals and vision context. Only read this if the user explicitly asks you to incorporate the brainstorm (e.g., "use the brainstorm for context"). The brainstorm may have been for a different idea than this plan.
@@ -68,7 +69,7 @@ If `.spec-lite/data_model.md` does **not** exist, the plan provides a *conceptua
 
 **Plan Mode** (break down every missing feature from a plan in a single run):
 - **Primary**: `.spec-lite/plan.md` or `.spec-lite/plan_<name>.md` — the agent reads the feature list and iterates through every feature whose `Spec File` cell is empty, missing, or points to a non-existent file.
-- **Optional**: `.spec-lite/memory.md`, `.spec-lite/data_model.md`, `.spec-lite/feature-summary.md` (passed through to each per-feature subagent).
+- **Optional**: `.spec-lite/memory.md`, `.spec-lite/data_model.md`, the plan's `.spec-lite/ux_design*.md` record and `DESIGN.md`, `.spec-lite/feature-summary.md` (passed through to each per-feature subagent).
 
 ### Parent Plan Synchronization (Mandatory)
 
@@ -109,6 +110,7 @@ Before writing any tasks, explore and understand the full scope:
 - Identify dependencies on other features (e.g., "User Management must exist before we can implement Role-Based Access"). Note them, but don't implement them.
 - **Scan the existing codebase** (if any) to understand current patterns, utilities, and conventions.
 - **Design the granular data model** for this feature: If `.spec-lite/data_model.md` exists, reference it as the authoritative schema — extract the relevant tables, columns, and relationships for this feature and document them in the feature spec. Only add feature-specific extensions (additional columns, indexes) with justification. If `data_model.md` does not exist, translate the plan's conceptual domain concepts into concrete entities with attributes, types, constraints, relationships, and storage details (e.g., table definitions, indexes, foreign keys). Document these in the feature spec.
+- **Follow the UX design record** when the plan names one: name it in the spec's `UX Design` field, cite the `UX-###` decisions in the tasks that deliver them, and carry each decision's check into that task's **Verify** line. Include the states the record lists (empty, loading, error, and so on) in the tasks. If the record and the plan disagree, flag it instead of choosing silently.
 - Identify what files need to be created or modified.
 - Map out the vertical slices — end-to-end behaviors that can be implemented and tested independently.
 - **Record and sync plan linkage**: Note the exact plan filename (e.g., `plan.md` or `plan_order_management.md`) — it goes in the `Source Plan` field of `## 1. Feature Goal` in the feature spec. Then update the selected FEAT-ID row in the parent plan's `## 2. High-Level Features` table so the `Spec File` column points to the created feature file. **Do NOT update the plan's Status column** — status tracking remains owned exclusively by the **Implement** skill.
@@ -160,7 +162,7 @@ Before spawning, apply the deterministic ID rule to every queued legacy row. The
 
 1. The absolute path to the plan file and the **specific FEAT-ID** to break down (only that one).
 2. An instruction to read this skill file (`<repo>/skills/feature/SKILL.md`) and follow its Feature Mode workflow end-to-end for that single feature.
-3. An instruction to read all relevant context files: `.spec-lite/memory.md`, `.spec-lite/data_model.md`, `.spec-lite/feature-summary.md`, and the plan file itself (each only if present).
+3. An instruction to read all relevant context files: `.spec-lite/memory.md`, `.spec-lite/data_model.md`, the UX design record the plan names and `DESIGN.md`, `.spec-lite/feature-summary.md`, and the plan file itself (each only if present).
 4. Its hook context: your execution ID as the parent. The subagent starts with `spec-lite hook run feature.pre --tracked --parent <your-execution-id> --feature FEAT-<ID>` and carries the execution ID that call returns (never yours) on every later event.
 5. The mandatory deliverables: (a) create `.spec-lite/features/FEAT-<ID>-<name>/spec.md` and run `spec-lite hook run feature.spec.post --tracked --execution <its-execution-id> --feature FEAT-<ID> --payload summary="<one-line description of the spec>"`, (b) update the parent plan's `Spec File` cell for this FEAT-ID to point to the created file, and (c) do NOT touch the plan's `Status` column.
 6. A request to return a **brief one-line summary** of what was created (e.g., `"FEAT-002 spec created at .spec-lite/features/FEAT-002-order_processing/spec.md (8 tasks)"`) or a one-line failure reason. Tell the subagent its return text will be the only thing the orchestrator sees.
@@ -186,7 +188,7 @@ After all subagents have returned:
 ### Plan Mode Constraints
 
 - **Do NOT** generate feature spec content yourself in Plan Mode — always delegate to a per-feature subagent. The whole point of Plan Mode is context isolation.
-- **Do NOT** carry per-feature details from one subagent's return value into the next subagent's prompt. The next prompt must only reference the plan/memory/data_model files, never another feature's content.
+- **Do NOT** carry per-feature details from one subagent's return value into the next subagent's prompt. The next prompt must only reference the plan/memory/data_model/UX design files, never another feature's content.
 - **Do NOT** update the plan's `Status` column. Status is owned by the **Implement** skill.
 - **Do NOT** parallelize feature subagents — sequential only, to avoid plan-file write conflicts.
 

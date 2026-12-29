@@ -7,6 +7,7 @@
 
 **ID**: FEAT-{{number}}
 **Source Plan**: `.spec-lite/{{plan_filename}}`
+**UX Design**: {{`.spec-lite/ux_design.md` or `.spec-lite/ux_design_<name>.md`, or "none"}}
 
 {{clear statement of what this feature achieves for the end user / business}}
 
@@ -47,7 +48,7 @@ Features or infrastructure that must exist before this feature can be implemente
 
 ### TASK-{{number}}: {{description}}
 
-- [ ] **Implementation**: {{what to code — files, logic, approach}}
+- [ ] **Implementation**: {{what to code — files, logic, approach, and the UX-### decisions it delivers, if any}}
 - [ ] **Unit Tests**: {{specific test cases to write}}
 - [ ] **Documentation Update**: Invoke **Document** update mode for {{feature/area}}. {{Include only when `.spec-lite.json.documentation.updateWithDevelopment` is true.}}
 - **Verify**: {{how to verify this task is done}}

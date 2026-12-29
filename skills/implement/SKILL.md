@@ -37,6 +37,7 @@ Before starting, you MUST read the following artifacts:
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/plan.md` or `.spec-lite/plan_<name>.md`** (mandatory; in Change Mode, read it when one exists) — The technical blueprint. Contains the feature list, data model, interface design, and any plan-specific overrides to memory's standing rules. All implementation must align with this plan. If multiple plan files exist in `.spec-lite/`, ask the user which plan applies.
 - **`.spec-lite/data_model.md`** (if exists) — The authoritative relational data model produced by the Data Modeller skill. Contains table definitions, column types, constraints, indexes, and relationships. Use this as the definitive schema reference when writing migrations, models, and data-access code.
+- **UX design record** (if the feature spec or plan names one, such as `.spec-lite/ux_design.md`) — Authoritative for the surface: layout, wording, states, endpoints, commands, or public types. For UI, also read `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md`, and any preview the record lists. Read `DESIGN.md` in Change Mode too when the change touches the UI.
 - **`.spec-lite/feature-summary.md`** (if exists) — The current-state summary of all implemented features, organized by category. Read this before starting to understand what already exists and how it behaves. You will **update this file** after completing implementation — see [Feature Summary Maintenance](#feature-summary-maintenance).
 - **`.spec-lite.json`** (if present) — Read `documentation.updateWithDevelopment`, `directory`, and `level`; follow [Documentation Maintenance](#documentation-maintenance).
 - **Existing codebase** (recommended) — Understand current patterns, utilities, and conventions before writing new code.
@@ -106,6 +107,7 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 - Write the code described in the task's **Implementation** sub-item.
 - Follow memory's coding standards and the plan's conventions: naming conventions, error handling, immutability preferences, etc.
 - If the task involves data model changes (from the spec's Data Model section), implement them exactly as specified — entities, attributes, types, constraints, indexes, relationships.
+- If a UX design record covers the task, build the cited `UX-###` decisions as written, with every state and the exact wording it lists. Take colors, type, spacing, and motion from the `DESIGN.md` tokens; do not invent values. Build every layout the record lists for each width. Without a record, UI you add or change still has to work from 320 px to wide desktop, by touch and by pointer, following the breakpoints the project already uses. When something is missing or does not work in practice, ask instead of improvising.
 - If the task references cross-cutting concerns (auth, logging, error handling), implement them per the spec's Cross-Cutting Concerns section.
 
 #### b. Unit Tests
@@ -125,6 +127,7 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 #### d. Verify & Mark Complete
 
 - Run the verification step defined in the task's **Verify** line.
+- Run the check of each `UX-###` decision the task cites. For UI, look at the rendered result at phone, tablet, and desktop widths when the session can render it, and check for overlaps, cut-off text, sideways scrolling, and touch targets that are too small; otherwise report that it was not checked visually.
 - Update the feature spec's **State Tracking** section: change `[ ]` to `[x]` for the completed task.
 - Run `spec-lite hook run implement.task.post --tracked --execution {{execution-id}} --feature FEAT-{{ID}} --task TASK-{{n}} --payload summary="{{one-line description of what changed}}"` (see [Hooks](#hooks)).
 - Move to the next task.
@@ -288,7 +291,7 @@ For each FEAT-ID in the queue, **in order**, spawn a subagent using the Agent to
 
 1. The absolute path to the **feature spec file** for this single FEAT-ID, plus the absolute path to the plan file.
 2. An instruction to read this skill file (`<repo>/skills/implement/SKILL.md`) and follow its **Feature Mode Process** end-to-end (Prepare → Execute Tasks → Finalize) for that single spec.
-3. An instruction to read all relevant context files before starting: `.spec-lite/memory.md`, `.spec-lite/plan.md` (or the named plan), `.spec-lite/data_model.md`, `.spec-lite/feature-summary.md` (each only if present).
+3. An instruction to read all relevant context files before starting: `.spec-lite/memory.md`, `.spec-lite/plan.md` (or the named plan), `.spec-lite/data_model.md`, the UX design record the spec names and `DESIGN.md`, `.spec-lite/feature-summary.md` (each only if present).
 4. Its hook context: your execution ID as the parent. The subagent's own `implement.pre` uses `--tracked --parent <your-execution-id> --feature FEAT-<ID>`, and it carries the execution ID that call returns (never yours) on every later event.
 5. The mandatory deliverables: (a) implement every task in the feature spec with code + comprehensive unit tests + code-level docs, (b) run the test suite and verify passing, (c) update State Tracking (changeset capture happens automatically through the Hooks run during the subagent's own Feature Mode Process), (d) update the parent plan's `Status` cell for this FEAT-ID from `[/]` to `[x]`, (e) update `.spec-lite/feature-summary.md`, and (f) invoke `document update` when configured.
 6. A request to return a **brief one-line summary** of the result (e.g., `"FEAT-002 implemented: 8 tasks complete, 24 tests passing"`) or a one-line failure reason. Tell the subagent its return text will be the only thing the orchestrator sees. When the plan runs in a worktree, name its `path` as the subagent's workspace root; the subagent's own `implement.pre` resumes that worktree.
@@ -320,7 +323,7 @@ After all queued subagents have returned:
 ### Plan Mode Constraints
 
 - **Do NOT** implement features in the orchestrator's own context. Always delegate to a per-feature subagent. The whole point of Plan Mode is context isolation.
-- **Do NOT** carry per-feature implementation details from one subagent's return value into the next subagent's prompt. The next prompt must only reference the spec/plan/memory files, never another feature's content.
+- **Do NOT** carry per-feature implementation details from one subagent's return value into the next subagent's prompt. The next prompt must only reference the spec/plan/memory/UX design files, never another feature's content.
 - **Do NOT** parallelize feature subagents — sequential only.
 - **Do NOT** auto-create missing specs. If a spec is missing, pause and ask the user.
 

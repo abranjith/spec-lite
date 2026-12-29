@@ -25,6 +25,7 @@ Use only the roles a task needs — nothing here is a required checklist.
 
 | Source | Native skill | Persona |
 |---|---|---|
+| `ux-design` | `spec-ux-design` | Senior product designer who designs, refines, and critiques UI, API, CLI, and SDK surfaces. |
 | `feature` | `spec-feature` | Decomposer who turns plan features into small, verifiable vertical slices. |
 | `implement` | `spec-implement` | Disciplined implementation engineer who writes code, tests, and required documentation, from a spec or, in Change Mode, a small change request. |
 | `review` | `spec-review` | Independent reviewer who checks correctness, security, performance, testing, and dependency vulnerabilities using GitHub Advisories, with practical remediation guidance. |
@@ -93,6 +94,8 @@ like these.
 
 | Select or invoke | Example prompt |
 |---|---|
+| `spec-ux-design` | "Design the UX for the grocery-list app. Calm and simple; I'm not sure about colors, so suggest some." |
+| `spec-ux-design` | "Critique our public API for someone integrating it for the first time." |
 | `spec-feature` | "Create feature specs for every incomplete feature in `.spec-lite/plan.md`." |
 | `spec-implement` | "Implement `.spec-lite/features/FEAT-001-shared_lists/spec.md` and verify every task." |
 | `spec-implement` | "Implement change: let list owners rename a shared list." (Change Mode, no spec) |
@@ -113,6 +116,40 @@ like these.
 | `spec-tool-help` | "Create a project tool that reports migration status and failed tests for use by other spec-lite roles." |
 | `spec-hook-help` | "Run the linter after every implementation and stop if it fails, then ask me before opening the pull request." |
 | `spec-skill-builder` | "Create a `check-release-readiness` skill that reads our release conventions and a feature spec, reports missing checks, and adds follow-ups to the backlog when I ask." |
+
+## Designing the experience
+
+`spec-ux-design` covers everything a person or a calling program touches: screens,
+API endpoints, CLI commands and output, SDKs, and class libraries. It has three modes:
+
+| Mode | Example | Result |
+|---|---|---|
+| Design | "Design the CLI for our backup tool" | A design record |
+| Refine | "Add dark mode", "Simplify the client constructor" | The updated record |
+| Critique | "Is this SDK too cluttered?" | Ranked findings, with no changes to design or code |
+
+It asks a few questions, offers two or three directions, and works out the one you
+pick. For a new UI it also asks about taste. If you aren't sure, it suggests Slate, a
+quiet gray-blue palette; Graphite, Ocean, Forest, and Sand are the alternatives.
+
+Screens are designed for phone, tablet, and desktop from the start, for touch as well as
+pointer. The record says what each main screen shows at each width, and the layouts are
+checked from 320 to 1440 px when the session can render them.
+
+| File | Contents |
+|---|---|
+| `.spec-lite/ux_design.md` or `ux_design_<name>.md` | The direction, the main journey, and numbered decisions (`UX-001`), each with a check |
+| `.spec-lite/DESIGN.md` | Colors, type, spacing, and motion for a UI, in the open [DESIGN.md format](https://github.com/google-labs-code/design.md). A `DESIGN.md` in the project root is used instead when there is one |
+| `.spec-lite/ux/<name>/preview.html` | A local preview, when no design tool was used |
+
+Plan, Plan Feature, Feature, Implement, and Review follow the record when it exists,
+and work as before when it doesn't.
+
+**Design tools.** The role uses what the session offers, such as `/design` in Claude
+Code or a connected Figma server, and otherwise builds the local preview. Those
+tools store content with an outside service, so it asks before sending anything.
+To rule them out, write "local files only" under Design Tools in the skill's Project
+Context. Whichever tool is used, the decisions are saved in `.spec-lite/`.
 
 ## Project skills
 

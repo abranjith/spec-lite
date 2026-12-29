@@ -38,6 +38,7 @@ Before starting, read the following artifacts and incorporate their decisions:
 - **`.spec-lite/brainstorm.md`** (optional) — Only read this if the user explicitly asks you to incorporate the brainstorm (e.g., "plan based on the brainstorm", "use brainstorm.md"). Do NOT auto-include brainstorm output — the user may have brainstormed a different idea than what they want planned. If the user doesn't mention the brainstorm, work from their direct description instead.
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/feature-summary.md`** (if exists) — The current-state summary of all implemented features, organized by category. If this file exists, it represents **what has already been built and how it behaves right now**. Use it to understand the existing feature landscape when planning new work — avoid re-planning features that already exist, identify integration points with existing behavior, and ensure new features don't conflict with current functionality.
+- **`.spec-lite/ux_design.md`** or **`.spec-lite/ux_design_<name>.md`** (if exists) — The design record produced by the **UX Design** skill. It is authoritative for the UI, API, CLI, or SDK surface it covers. Plan the features and technology that deliver it; do NOT redesign the surface. If several records exist, use the one for this plan's scope, and ask when that is unclear.
 - **`.idea` in project root or `.spec-lite/.idea`** (conditional default input) — If the agent is invoked with no additional instructions, check for `.idea` in the project root first, then `.spec-lite/.idea`. If found, use that content as the primary planning input.
 - **`.spec-lite/tools/`** (if exists) — User-defined tooling scripts that provide dynamic project context, validation, or automation. List the directory and read each script's header block to understand available tools, when to use them, and what arguments they accept. Execute relevant tools at appropriate points during your workflow. See [Project Tools](#project-tools) for the convention and usage rules.
 
@@ -88,7 +89,8 @@ Transform a brainstorm vision or user requirements into a **complete, unambiguou
 
 - **Check `.spec-lite/memory.md`** for established tech stack, architecture, coding standards, testing conventions, logging rules, and security policies. **Use them as the baseline** — do NOT re-derive these from scratch. Only propose changes if the plan's requirements warrant deviation, and document the reason.
 - Design the **high-level data model** (if the project persists data): identify the key domain concepts (entities), their broad responsibilities, and how they relate to each other at a conceptual level. **Do NOT define granular schemas, column types, or detailed relationships here** — that is the responsibility of the Feature agent when implementing each feature.
-- Design the **interface surface**: API endpoints for services, command structure for CLIs, public API for libraries, UI flow for apps.
+- Design the **interface surface**: API endpoints for services, command structure for CLIs, public API for libraries, UI flow for apps. If a UX design record covers it, link the record in the plan's Interface Design section and add only what the record leaves out. If the plan conflicts with the record, report the conflict and ask.
+- If the surface is a large part of the product's value and no record exists, suggest running **UX Design** first. Continue without it if the user prefers.
 - If memory already covers the tech stack, **reference it** rather than duplicating. If additional technologies are needed for this plan, add them to the plan's Tech Stack Additions section with justification.
 - If memory already covers security policies, **reference it**. Add only plan-specific security concerns.
 - Identify any **additional architecture or design patterns** specific to this plan beyond what memory establishes.
@@ -215,4 +217,4 @@ Before What's Next, follow the [Memory Capture Protocol](../../skills/memorize/S
 
 ## What's Next?
 
-Follow the orchestrator format. Suggest **Plan Critic** as an optional checkpoint, **Build Data Model** when persistence needs concrete schema, and **Feature** for each plan row.
+Follow the orchestrator format. Suggest **Plan Critic** as an optional checkpoint, **UX Design** when a significant user-facing surface has no design record, **Build Data Model** when persistence needs concrete schema, and **Feature** for each plan row.

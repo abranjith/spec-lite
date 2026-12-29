@@ -16,6 +16,8 @@ This is the agent-facing source of truth for how spec-lite roles cooperate. Indi
 ```mermaid
 flowchart LR
   B[Brainstorm] --> P[Plan]
+  B --> UX[UX Design optional]
+  UX --> P
   P --> PC[Plan Critic optional]
   P --> A[Architect optional]
   P --> DM[Build Data Model optional]
@@ -50,6 +52,9 @@ flowchart LR
 | Feature `changeset.json` / `hooks.log.jsonl` | The `capture-baseline`/`capture-changeset` hooks, fired by Implement and Fix at `*.pre`/`*.post` | Review uses `changeset.json` as the deterministic scope; a hand-maintained `## Touched Files` list in the spec is the legacy fallback only when `changeset.json` is absent |
 | `.spec-lite/reviews/changeset/chg_<name>.json`, `fix_<issue>.json` | The same hooks, for a Change Mode run or a fix without `--feature` | Review's `review change` / `review fix` scope; a project may git-ignore the directory |
 | `.spec-lite/reviews/chg_<name>.md` | Implement (Change Mode) | Request, Done-when checks and outcome; Review judges the change against it |
+| `.spec-lite/ux_design*.md`, `.spec-lite/ux/<name>/` | UX Design | Plan, Plan Feature, Feature, Implement and Review treat the record as authoritative for the surface it covers; plans and specs name the record they follow |
+| `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md` | UX Design; a root file only with the user's approval | Implement takes visual values from its tokens |
+| `.spec-lite/reviews/ux_critique_<scope>.md` | UX Design (Critique) | Findings about usability; changes no design or code |
 | `.spec-lite/data_model.md` | Build Data Model | Feature/Implement/Review treat it as authoritative schema |
 | `.spec-lite/feature-summary.md` | Implement (all modes) and Fix | AI-facing current behavior; headings retain `FEAT-###` |
 | `.spec-lite/reviews/review_<scope>.md` | Review; Fix/Implement may add resolution notes | Review recommends; Fix/Implement remediate |
@@ -63,11 +68,11 @@ flowchart LR
 1. Current user instruction and user-authored artifact edits.
 2. `.spec-lite/memory.md` standing rules.
 3. Explicit, justified plan-specific overrides for that plan.
-4. Authoritative data model and completed feature specs.
+4. Authoritative data model, UX design record (for its surface), and completed feature specs.
 5. Evidence from current code/tests/tools.
 6. Prompt defaults.
 
-Never silently reinterpret a conflict. Surface the exact competing rules and the smallest decision needed. Review findings do not rewrite plans or code; bugs, vulnerabilities, and bottlenecks route to **Fix**; a small enhancement to existing behavior routes to **Implement** Change Mode; missing product behavior routes to **Feature**.
+Never silently reinterpret a conflict. Surface the exact competing rules and the smallest decision needed. Review findings do not rewrite plans or code; bugs, vulnerabilities, and bottlenecks route to **Fix**; a small enhancement to existing behavior routes to **Implement** Change Mode; a problem with the design itself, not its implementation, routes to **UX Design**; missing product behavior routes to **Feature**.
 
 ## Context and Isolation
 
@@ -125,11 +130,11 @@ Consolidated reviews cover code correctness/testing, security, performance, and 
 
 Memory is the authoritative project-wide instruction set. The [Memorize skill](../skills/memorize/SKILL.md#memory-capture-protocol) owns taxonomy, conflict resolution, deduplication, bootstrap, and restructuring.
 
-At task end, Implement, Fix, Feature, Plan, Plan Feature, Review, Brainstorm, and Architect may auto-capture at most three durable user rules or multiply-verified codebase conventions. They append only non-conflicting entries with `*(auto-captured YYYY-MM-DD)*`, report captures, and leave conflicts unchanged for user resolution.
+At task end, Implement, Fix, Feature, Plan, Plan Feature, Review, Brainstorm, UX Design, and Architect may auto-capture at most three durable user rules or multiply-verified codebase conventions. They append only non-conflicting entries with `*(auto-captured YYYY-MM-DD)*`, report captures, and leave conflicts unchanged for user resolution.
 
 ## Hook Protocol
 
-Hook-wired roles are Brainstorm, Plan, Plan Feature, Feature, Implement, Review, Fix, Plan Critic and YOLO. They call `spec-lite hook run <event> --tracked` at their marked boundaries. A tracked run saves IDs, so it can pause for a gate or checkpoint, hand off and resume. A manual call without `--tracked` dispatches once and cannot pause, so it refuses events that have gates, checkpoints or hand-off hooks.
+Hook-wired roles are Brainstorm, UX Design, Plan, Plan Feature, Feature, Implement, Review, Fix, Plan Critic and YOLO. They call `spec-lite hook run <event> --tracked` at their marked boundaries. A tracked run saves IDs, so it can pause for a gate or checkpoint, hand off and resume. A manual call without `--tracked` dispatches once and cannot pause, so it refuses events that have gates, checkpoints or hand-off hooks.
 
 ### Registry and suppression
 
@@ -139,7 +144,7 @@ Outside a Git checkout, events with only stateless hooks run without durable con
 
 ### Scope and context
 
-Resolve root scope before the pre event: `--feature FEAT-###`, `--payload plan=<file>`, `--payload name=<fix>`, `--payload change=<change>` (Implement Change Mode, never with `--feature`), `--payload scope=<review/spec-key>`, `--payload artifact=<brainstorm-file>`, or `--payload yolo=<run-id>`. The returned context binds workflow, execution, chain, owner generation and workspace. Keep `--execution <id>` and any `--action <id>` on subsequent events. A delegated child uses `--parent <parent-execution-id>` and receives its own execution context.
+Resolve root scope before the pre event: `--feature FEAT-###`, `--payload plan=<file>`, `--payload name=<fix>`, `--payload change=<change>` (Implement Change Mode, never with `--feature`), `--payload scope=<review/spec-key>`, `--payload artifact=<brainstorm-or-ux-design-file>`, or `--payload yolo=<run-id>`. The returned context binds workflow, execution, chain, owner generation and workspace. Keep `--execution <id>` and any `--action <id>` on subsequent events. A delegated child uses `--parent <parent-execution-id>` and receives its own execution context.
 
 When invoked through a saved action, use its returned start command instead of creating another root execution. Logical target IDs resolve to the provider's installed role or exported instructions. Hosts without native subagents can execute those instructions in the current session.
 
@@ -227,6 +232,9 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 .spec-lite/
 ├── memory.md
 ├── plan.md / plan_<name>.md
+├── ux_design.md / ux_design_<name>.md
+├── DESIGN.md
+├── ux/<name>/preview.html
 ├── data_model.md
 ├── feature-summary.md
 ├── TODO.md
@@ -240,6 +248,7 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 │   └── integration_tests_<name>.md
 ├── reviews/
 │   ├── plan_critique_<scope>.md
+│   ├── ux_critique_<scope>.md
 │   ├── review_<scope>.md
 │   ├── fix_<issue>.md
 │   ├── chg_<name>.md
@@ -250,7 +259,7 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 └── stacks/
 ```
 
-Use snake_case artifact names, `FEAT-###`, `TASK-###`, and `REV-###`. Standardize `feature-summary.md` (hyphen). Generated artifacts include `<!-- Generated by spec-lite | <role>: <name> | date: <date> -->`.
+Use snake_case artifact names, `FEAT-###`, `TASK-###`, `REV-###`, and `UX-###` (design decisions, unique within one record). Standardize `feature-summary.md` (hyphen). Generated artifacts include `<!-- Generated by spec-lite | <role>: <name> | date: <date> -->`.
 
 ## Project Tools
 

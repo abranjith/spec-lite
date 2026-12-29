@@ -47,6 +47,7 @@ These files provide project-specific background. Read them when available, but *
 
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/brainstorm.md`** — Original product intent. Read only if the user explicitly supplies it or asks you to use it.
+- **`.spec-lite/ux_design.md`** or **`.spec-lite/ux_design_<name>.md`** — The UX design record the plan names. Check that the plan's features deliver it, and flag conflicts between the two.
 - **`.spec-lite/features/FEAT-###-<name>/spec.md`** — Feature specs. Use as supporting evidence if the user provides them.
 - **`.spec-lite/TODO.md`** — Read before appending newly discovered enhancement opportunities to avoid duplicates.
 - **Existing codebase** — Inspect where relevant to judge migration feasibility, integration complexity, or missing constraints.

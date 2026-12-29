@@ -70,7 +70,7 @@ describe("catalog integrity", () => {
     expect(new Set(names).size).toBe(names.length);
   });
 
-  it("emits the nine instrumented roles and cross-cutting control signals", () => {
+  it("emits the ten instrumented roles and cross-cutting control signals", () => {
     const roles = new Set(
       EVENT_CATALOG.filter((e) => e.status === "emitted").map((e) => e.role)
     );
@@ -85,15 +85,17 @@ describe("catalog integrity", () => {
         "plan-critic",
         "plan-feature",
         "review",
+        "ux-design",
         "yolo",
       ].sort()
     );
   });
 
-  it("declares 26 emitted events across the wired roles and checkpoint signals", () => {
-    // brainstorm 2 + plan 2 + plan-feature 2 + feature 3 + implement 5
-    // + review 3 + fix 2 + hook.error 1 = 20
-    expect(emittedEventNames()).toHaveLength(26);
+  it("declares 28 emitted events across the wired roles and checkpoint signals", () => {
+    // brainstorm 2 + ux-design 2 + plan 2 + plan-feature 2 + plan-critic 2
+    // + feature 3 + implement 5 + review 3 + fix 2 + yolo 2
+    // + hook.error 1 + checkpoint 2 = 28
+    expect(emittedEventNames()).toHaveLength(28);
   });
 
   it("resolves every catalog name through getEvent", () => {

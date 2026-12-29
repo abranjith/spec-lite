@@ -39,10 +39,27 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
       prompt: "Create a technical plan from this brainstorm.",
     },
     {
+      label: "Design the Experience",
+      agent: "spec-ux-designer",
+      prompt: "Design the user-facing surface for this brainstorm.",
+    },
+    {
       label: "Capture Conventions",
       agent: "spec-memorize",
       prompt:
         "Capture durable project conventions discovered during brainstorming.",
+    },
+  ],
+  ux_design: [
+    {
+      label: "Create Plan",
+      agent: "spec-planner",
+      prompt: "Create a technical plan that follows this UX design.",
+    },
+    {
+      label: "Break Down Features",
+      agent: "spec-feature",
+      prompt: "Create feature specifications that follow this UX design.",
     },
   ],
   plan: [
@@ -55,6 +72,11 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
       label: "Break Down Features",
       agent: "spec-feature",
       prompt: "Create feature specifications for this plan.",
+    },
+    {
+      label: "Design the Experience",
+      agent: "spec-ux-designer",
+      prompt: "Design the user-facing surface for this plan.",
     },
     {
       label: "Design Architecture",
@@ -533,7 +555,7 @@ export function generateSpecLiteBlock(
     "",
     "The following specialist agents and skills are available:",
     "",
-    "Typical flow: brainstorm → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
+    "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
     "",
     "**Agent files** (`.github/agents/`) — select from the agents dropdown in Copilot Chat:",
     "",

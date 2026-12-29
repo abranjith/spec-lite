@@ -222,7 +222,7 @@ export function generateClaudeRootMd(
     "",
     "The following specialist agents and skills are available:",
     "",
-    "Typical flow: brainstorm → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
+    "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
     "",
     "**Agent files** (`.claude/agents/`):",
     "",

@@ -460,6 +460,35 @@ describe("prepare-worktree", () => {
     ).toBe(false);
   });
 
+  it("copies the visual identity and only the UX design records the work cites", async () => {
+    await configure([prepareHook()]);
+    const spec = (file: string) => path.join(root, ".spec-lite", file);
+    await fs.appendFile(
+      path.join(root, featureDir, "spec.md"),
+      "\n**UX Design**: `.spec-lite/ux_design_orders.md`\n"
+    );
+    await fs.outputFile(
+      spec("plan_orders.md"),
+      "| FEAT-020 | Execute operations |\n\n**UX Design**: `.spec-lite/ux_design.md`\n"
+    );
+    const cited = [
+      "DESIGN.md",
+      "ux_design.md",
+      "ux/main/preview.html",
+      "ux_design_orders.md",
+      "ux/orders/preview.html",
+    ];
+    const uncited = ["ux_design_admin.md", "ux/admin/preview.html"];
+    for (const file of [...cited, ...uncited])
+      await fs.outputFile(spec(file), "design\n");
+
+    const tree = (await prepare()).payload.worktree!;
+    const copied = (file: string) =>
+      fs.pathExists(path.join(tree.path, ".spec-lite", file));
+    for (const file of cited) expect(await copied(file), file).toBe(true);
+    for (const file of uncited) expect(await copied(file), file).toBe(false);
+  });
+
   it("honors options.worktreeRoot, and later hooks find the worktree without it", async () => {
     await configure([
       prepareHook({ fromBranch: "main", worktreeRoot: "work/trees" }),

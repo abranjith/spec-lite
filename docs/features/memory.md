@@ -44,6 +44,9 @@ Remember that all timestamps are UTC and all API errors use the shared error env
 ├── reviews/                   Reviews, fix reports, and change records
 │   └── changeset/             Changesets of changes and of fixes without a feature
 ├── stacks/                    Selected stack baselines
+├── ux_design.md               UX design record, when used; ux_design_<name>.md if named
+├── DESIGN.md                  Visual identity for a UI, when used
+├── ux/                        Local design previews
 ├── data_model.md              Relational model, when used
 ├── TODO.md                    Deferred enhancement backlog
 ├── yolo_state.md              Resumable autonomous-run state

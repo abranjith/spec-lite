@@ -151,6 +151,7 @@ export const effectiveOrder = (hook: HookDefinition) =>
   hook.order ?? (hook.gate ? 15 : checkpoint(hook) ? 20 : 100);
 export const instrumented = new Set([
   "brainstorm",
+  "ux-design",
   "plan",
   "plan-feature",
   "feature",
@@ -174,6 +175,7 @@ export function logicalTarget(choice: Choice): string | undefined {
     implementer: "implement",
     fixer: "fix",
     brainstormer: "brainstorm",
+    "ux-designer": "ux-design",
     "feature-planner": "plan-feature",
   };
   return nouns[normalized] ?? normalized;

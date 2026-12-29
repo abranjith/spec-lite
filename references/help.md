@@ -32,6 +32,7 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 
 | Skill | Use when | Primary output |
 |---|---|---|
+| **UX Design** | Design, refine, or critique a UI, API, CLI, or SDK surface | `.spec-lite/ux_design.md` or `ux_design_<name>.md`; `DESIGN.md` for UI |
 | **Feature** | Break plan rows into executable vertical slices | `features/FEAT-###-<name>/spec.md` + plan Spec File |
 | **Implement** | Execute one feature, a plan, or review findings; or make a small change without a spec (Change Mode) | Code, tests, state, changeset, feature summary; `reviews/chg_<name>.md` in Change Mode |
 | **Review** | Audit completed files/features/plans, including dependency vulnerabilities; also handle focused package vulnerability reviews | `reviews/review_<scope>.md` |
@@ -57,8 +58,8 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 ### New project
 
 ```text
-spec-lite init → memorize bootstrap → brainstorm (optional) → plan
-→ build data model (if persistent) → feature → implement
+spec-lite init → memorize bootstrap → brainstorm (optional)
+→ UX design (optional) → plan → build data model (if persistent) → feature → implement
 → integration tests → review → document full
 ```
 
@@ -96,6 +97,14 @@ Change Mode needs no spec. It stops and suggests **Plan Feature** when the chang
 ```text
 fix <symptom or REV-ID> → rerun failing test → review fix <issue> (or the review scope) → document update (if behavior changed)
 ```
+
+### Design-first product
+
+```text
+UX design → plan → feature → implement → review
+```
+
+Use it when how the product is used matters most: a new app, a public API, a CLI, or an SDK. To improve something that already exists, start with `UX design: critique <surface>`.
 
 ### Data-first design
 

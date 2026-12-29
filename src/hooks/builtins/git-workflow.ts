@@ -699,6 +699,24 @@ export async function managedWorktree(
   return { state, repo };
 }
 
+/** A UX design record, as plans and specs cite it; the group is the record's name, if it has one. */
+const UX_RECORD = /\bux_design(?:_([\w-]+))?\.md\b/g;
+
+/** The UX design records these plans and specs cite, each with its local preview directory. */
+async function uxInputs(root: string, files: string[]): Promise<Set<string>> {
+  const inputs = new Set<string>();
+  for (const file of files) {
+    const content = await fs
+      .readFile(path.join(root, file), "utf8")
+      .catch(() => "");
+    for (const [record, name] of content.matchAll(UX_RECORD)) {
+      inputs.add(`.spec-lite/${record}`);
+      inputs.add(`.spec-lite/ux/${name ?? "main"}`);
+    }
+  }
+  return inputs;
+}
+
 /** Workflow inputs only: the work's own specs and plans, never unrelated drafts in the calling checkout. */
 async function inputPaths(
   source: string,
@@ -710,6 +728,7 @@ async function inputPaths(
     ".spec-lite/hooks.json",
     ".spec-lite/memory.md",
     ".spec-lite/data_model.md",
+    ".spec-lite/DESIGN.md",
     ".spec-lite/tools",
   ]);
   const allPlans = await planFiles(source);
@@ -732,6 +751,14 @@ async function inputPaths(
     const feature = await resolveFeature(source, id);
     if (feature) items.add(feature.dir);
   }
+  const citing = [...items].flatMap((item) =>
+    /^\.spec-lite\/features\//.test(item)
+      ? [`${item}/spec.md`]
+      : allPlans.includes(item) || plans.includes(item)
+        ? [item]
+        : []
+  );
+  for (const input of await uxInputs(source, citing)) items.add(input);
   const name = text(payload.name);
   if (name)
     for (const report of [`review_${name}.md`, `fix_${name}.md`])

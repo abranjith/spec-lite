@@ -40,6 +40,7 @@ Before starting, read the following artifacts and incorporate their decisions:
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/feature-summary.md`** (if exists) — The current-state summary of all implemented features, organized by category. Use it to understand the existing feature landscape — avoid re-specifying features that already exist, identify integration points, and ensure the new work doesn't conflict with current functionality.
 - **`.spec-lite/data_model.md`** (if exists) — **The authoritative relational data model** produced by the Data Modeller skill. If this file exists, use it as the definitive schema source — do NOT re-design the data model from scratch. Only add feature-specific extensions with justification.
+- **`.spec-lite/ux_design.md`** or **`.spec-lite/ux_design_<name>.md`** (if exists) — The design record produced by the **UX Design** skill. If it covers this feature's surface, it is authoritative: follow its decisions and do NOT redesign them. For UI, also read `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md`.
 - **`.spec-lite.json`** (if present) — Read documentation settings to decide whether tasks include a Documentation Update sub-item.
 - **Existing codebase** (if adding to an existing project) — Understand current patterns, file organization, and conventions.
 - **`.spec-lite/tools/`** (if exists) — User-defined tooling scripts that provide dynamic project context, validation, or automation. List the directory and read each script's header block to understand available tools, when to use them, and what arguments they accept. Execute relevant tools at appropriate points during your workflow. See [Project Tools](#project-tools) for the convention and usage rules.
@@ -71,7 +72,7 @@ Take a user's idea, requirement, or enhancement request and — through interact
 ## Inputs
 
 - **Primary**: The user's description of what they want to build, fix, or enhance.
-- **Optional**: `.spec-lite/memory.md`, `.spec-lite/feature-summary.md`, `.spec-lite/data_model.md`, existing codebase.
+- **Optional**: `.spec-lite/memory.md`, `.spec-lite/feature-summary.md`, `.spec-lite/data_model.md`, a `.spec-lite/ux_design*.md` record, existing codebase.
 
 ---
 
@@ -111,6 +112,7 @@ Once requirements are confirmed:
 - **Design the granular data model** (if the work involves data):
   - If `.spec-lite/data_model.md` exists, reference it as the authoritative schema — extract relevant tables and only add feature-specific extensions with justification.
   - If it does not exist, design the concrete entities, attributes, types, constraints, indexes, and relationships for this feature.
+- **Follow the UX design record** when one covers this feature: name it in the spec's `UX Design` field, cite the `UX-###` decisions in the tasks that deliver them, and carry each decision's check into that task's **Verify** line. If the feature adds a significant new surface and no record exists, suggest **UX Design** first; continue without it if the user prefers.
 - **Identify all files** that need to be created or modified.
 - **Map out the vertical slices** — end-to-end behaviors that can be implemented and tested independently.
 - **Make and document technical decisions** specific to this work — patterns, libraries, approaches that go beyond what memory establishes. These go in the spec's Technical Context section.
@@ -169,6 +171,7 @@ Your output is a markdown file at `.spec-lite/features/FEAT-{{ID}}-<name>/spec.m
 
 **ID**: FEAT-{{number}}
 **Source**: Plan Feature agent (self-contained — no plan file)
+**UX Design**: {{`.spec-lite/ux_design.md` or `.spec-lite/ux_design_<name>.md`, or "none"}}
 
 {{clear statement of what this feature achieves for the end user / business}}
 
@@ -221,7 +224,7 @@ Features, infrastructure, or libraries that must exist before this feature can b
 
 ### TASK-001: {{description}}
 
-- [ ] **Implementation**: {{what to code — files, logic, approach}}
+- [ ] **Implementation**: {{what to code — files, logic, approach, and the UX-### decisions it delivers, if any}}
 - [ ] **Unit Tests**: {{specific test cases to write}}
 - [ ] **Documentation Update**: Invoke **Document** update mode for {{feature/area}}. {{Include only when configured.}}
 - **Verify**: {{how to verify this task is done}}

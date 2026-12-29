@@ -51,6 +51,11 @@ export const PROMPT_NAMES: Record<string, PromptNameEntry> = {
     agentName: "brainstormer",
     promptOnly: false,
   },
+  ux_design: {
+    promptName: "ux_design",
+    agentName: "ux_designer",
+    promptOnly: false,
+  },
   plan: { promptName: "plan", agentName: "planner", promptOnly: false },
   plan_critic: {
     promptName: "plan_critic",
@@ -199,6 +204,12 @@ export const PROMPT_CATALOG: Record<
     title: "Brainstorm",
     description: "Refines a vague idea into a clear, actionable vision",
     output: ".spec-lite/brainstorm.md",
+  },
+  ux_design: {
+    title: "UX Design",
+    description:
+      "Designs, refines, or critiques UI, API, CLI, and SDK surfaces, with a design record that planning and implementation follow",
+    output: ".spec-lite/ux_design.md or .spec-lite/ux_design_<name>.md",
   },
   plan: {
     title: "Planner",
@@ -491,6 +502,7 @@ const SKILL_ITEMS = new Set([
   "tool_help",
   "hook_help",
   "skill_builder",
+  "ux_design",
   "memorize",
   "plan_critic",
   "todo",

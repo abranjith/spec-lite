@@ -6,7 +6,7 @@ Every hook-wired role announces its lifecycle points as **events**, such as
 more events and says what to do there: run a linter, call a webhook, hand off to
 another skill, stop for a check that must pass, or pause to ask you a question.
 
-> **You don't run hooks; the roles do.** Brainstorm, Plan, Plan Feature, Feature,
+> **You don't run hooks; the roles do.** Brainstorm, UX Design, Plan, Plan Feature, Feature,
 > Implement, Review, Fix, Plan Critic, and YOLO fire their events themselves. You
 > add hooks to `.spec-lite/hooks.json`, check them with `spec-lite hook
 > validate`, and they fire on the next run. See [Running hooks
@@ -908,6 +908,8 @@ Mode's doesn't), so a template relying on it needs
 |---|---|---|---|
 | `brainstorm.pre` | brainstorm | emitted | — |
 | `brainstorm.post` | brainstorm | emitted | `summary` |
+| `ux-design.pre` | ux-design | emitted | — |
+| `ux-design.post` | ux-design | emitted | `report`, `summary` |
 | `plan.pre` | plan | emitted | `plan` |
 | `plan.post` | plan | emitted | `plan`, `summary` |
 | `plan-feature.pre` | plan-feature | emitted | — |

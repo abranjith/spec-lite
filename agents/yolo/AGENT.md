@@ -43,6 +43,7 @@ YOLO may execute only the confirmed goal and optional phases. Autonomy does not 
 
 | Phase | Delegate |
 |---|---|
+| UX design | [UX Design](../../skills/ux-design/SKILL.md) |
 | Planning | [Plan](../plan/AGENT.md) |
 | Data model | [Build Data Model](../../skills/build-data-model/SKILL.md) |
 | Feature specs | [Feature](../../skills/feature/SKILL.md) |
@@ -73,6 +74,7 @@ Never rely on conversation history for resume. Read state, validate referenced f
 1. Parse the goal into independently plannable domains. Use one plan for a cohesive small system; use named plans for distinct bounded contexts, services, apps, or independently deployable areas.
 2. Present plan names, scope per plan, dependencies, ordering, rough feature count, and explicit exclusions. Ask only decisions that materially change architecture or product behavior.
 3. Ask which optional phases to enable:
+   - **UX Design** (offer it only when the goal has a UI, API, CLI, or SDK that people use directly). Ask its taste and usage questions now, so that the run does not stop for them later, and record the answers in state.
    - **Review** (correctness/testing/security/performance)
    - **Integration Tests**
    - **Documentation**
@@ -81,6 +83,8 @@ Never rely on conversation history for resume. Read state, validate referenced f
 5. Initialize state from the template, including every proposed plan and optional phase. Set its Run ID once, as `yolo-<YYYYMMDD>-<2–4 word goal slug>`, and never change it.
 
 ### Phase 1 — Plan Loop
+
+If UX Design is enabled, first delegate to it once per distinct user-facing surface, with the confirmed scope and the recorded answers. Tell the delegate that the confirmed run authorizes it to choose its recommended direction and mark the record approved, unless the user asked to pick. It must not send content to an external design service unless the user allowed that during confirmation. If it returns questions, save Paused and ask the user. Give each plan the path of its design record. If UX Design is disabled or does not apply, mark it N/A.
 
 For each plan in dependency order:
 

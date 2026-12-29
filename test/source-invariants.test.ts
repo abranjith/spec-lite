@@ -71,6 +71,7 @@ const hookWiredRoles = [
   "plan_feature",
   "plan",
   "brainstorm",
+  "ux_design",
   "plan_critic",
   "yolo",
 ];
