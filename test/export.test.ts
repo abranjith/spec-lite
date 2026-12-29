@@ -79,7 +79,7 @@ describe("combined prompt export", () => {
 
     expect(output).toContain("## Table of Contents");
     expect(output.indexOf("# Reference: Orchestrator")).toBeLessThan(
-      output.indexOf("# Agent: Planner")
+      output.indexOf("# Agent: Plan")
     );
     expect(output).toContain("(#reference-orchestrator)");
     expect(output).toContain("**Language(s)**: TypeScript");

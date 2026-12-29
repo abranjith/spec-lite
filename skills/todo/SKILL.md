@@ -54,7 +54,7 @@ If category selection is ambiguous, ask the user a clarification question before
 
 - **Primary**: User-provided TODO text.
 - **Optional**: User-provided category.
-- **Optional**: User-provided discovery context (for example: planning, FEAT-001, code-review).
+- **Optional**: User-provided discovery context (for example: planning, FEAT-001, review).
 
 ---
 

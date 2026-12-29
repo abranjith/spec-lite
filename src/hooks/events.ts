@@ -215,7 +215,7 @@ export const EVENT_CATALOG: readonly EventDefinition[] = [
 
   // --- Implementation ------------------------------------------------------
   // implement.pre/post fire in every mode — Feature, Plan, Review, Change and
-  // YOLO — and only Feature Mode carries a feature, so neither guarantees one.
+  // loop runs — and only Feature Mode carries a feature, so neither guarantees one.
   E(
     "implement.pre",
     "implement",
@@ -424,29 +424,22 @@ export const EVENT_CATALOG: readonly EventDefinition[] = [
     ["summary"],
     "After a project tool is created or edited."
   ),
+  E("loop.pre", "loop", "pre", "emitted", [], "Before a Spec Loop run starts."),
   E(
-    "yolo.pre",
-    "yolo",
-    "pre",
-    "emitted",
-    [],
-    "Before an autonomous run starts."
-  ),
-  E(
-    "yolo.post",
-    "yolo",
+    "loop.post",
+    "loop",
     "post",
     "emitted",
     ["summary"],
-    "After an autonomous run completes."
+    "After a Spec Loop run completes."
   ),
   E(
-    "yolo.phase.post",
-    "yolo",
+    "loop.phase.post",
+    "loop",
     "post",
     "planned",
     ["summary"],
-    "After each YOLO phase."
+    "After each Spec Loop phase."
   ),
   E(
     "hook.error",

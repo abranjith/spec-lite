@@ -53,4 +53,27 @@ describe("stale output cleanup", () => {
     expect(stale).toContain(".github/prompts/spec.write_readme.prompt.md");
     expect(stale).not.toContain(".github/agents/spec.readme_writer.agent.md");
   });
+
+  it("offers to remove the renamed yolo role in both naming forms", async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), "spec-lite-stale-"));
+    temporaryDirectories.push(root);
+    const old = [
+      ".github/agents/spec-yolo.agent.md",
+      ".github/agents/spec.yolo.agent.md",
+      ".github/prompts/spec-yolo.prompt.md",
+    ];
+    const current = [
+      ".github/agents/spec-loop.agent.md",
+      ".github/agents/spec-readme-writer.agent.md",
+    ];
+    for (const file of [...old, ...current])
+      await fs.outputFile(path.join(root, file), "content");
+
+    const stale = await resolveStaleOutputPaths(
+      root,
+      new CopilotProvider(),
+      await loadAllSources()
+    );
+    expect(stale).toEqual([...old].sort());
+  });
 });

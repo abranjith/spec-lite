@@ -72,7 +72,7 @@ Not a hook: standing rules for every role belong in memory (the **Memorize** ski
 - Only `emitted` events fire. A `planned` event validates with a warning but never fires yet; tell the user.
 - Subscribe to the one concrete event that matches the intent. Use a wildcard such as `implement.*` only when the user asks for every event of a role.
 - Each event guarantees certain variable groups (`hook events`, `hook vars`). Use a variable the event doesn't guarantee only with a fallback, `${task.id:-none}`, or with `requires`.
-- `implement.pre` and `implement.post` fire for every Implement mode: Feature, Plan, Review, Change, and YOLO. Only Feature Mode carries a feature, and only Change Mode a change. A hook that needs one declares `"requires": ["feature"]` or `"requires": ["change"]`; runs without it skip the hook instead of failing. `fix.post` carries a feature only when the fix targeted one.
+- `implement.pre` and `implement.post` fire for every Implement mode: Feature, Plan, Review, and Change, and for a loop run. Only Feature Mode carries a feature, and only Change Mode a change. A hook that needs one declares `"requires": ["feature"]` or `"requires": ["change"]`; runs without it skip the hook instead of failing. `fix.post` carries a feature only when the fix targeted one.
 
 ---
 
@@ -211,7 +211,7 @@ Turn a builtin off without redefining it:
 
 1. **`options` only on builtins.** For your own hooks, settings go in `run` arguments or `env` (command/script), in `url`/`headers`/`bodyTemplate` (http), in `args` (skill/agent), or in the `prompt` text.
 2. **One hand-off or checkpoint per event.** To offer several next steps, write one checkpoint with a choice for each.
-3. **`"completion": "reported"`** on every `prompt` hook or choice, and on any skill or agent that is not a spec-lite role. Never on spec-lite roles such as `review`, `implement`, `fix`, `plan`, `plan-critic`, `feature`, `plan-feature`, `brainstorm`, `ux-design`, or `yolo`.
+3. **`"completion": "reported"`** on every `prompt` hook or choice, and on any skill or agent that is not a spec-lite role. Never on spec-lite roles such as `review`, `implement`, `fix`, `plan`, `plan-critic`, `feature`, `plan-feature`, `brainstorm`, `ux-design`, or `loop`.
 4. **Gates** are `command`/`script` only, with `"onFailure": "abort"`. They must be safe to rerun and must not publish or notify. They run before checkpoints and before hooks that change things.
 5. **Checkpoints** have a `question` and at least two `choices`. Choice IDs are lowercase and hyphenated, and `ask` is reserved. Each choice has a `description` and exactly one of `continue: true`, `stop: true`, `skill`, `agent`, or `prompt`. A checkpoint runs before hooks that change things, unless it has a higher `order` and `"afterEffects": true`. Checkpoints can't subscribe to `checkpoint.*` or `hook.error`.
 6. **Rules**: each `if` key is a variable name without `${}` that the event guarantees, such as `verdict.code` on `plan-critic.post`, `review.post`, or `review.verdict`. Each `choose` names a declared choice.

@@ -2,7 +2,7 @@
 
 ## Output: `.spec-lite/plan.md` or `.spec-lite/plan_<name>.md`
 
-Your final output is a markdown file in the `.spec-lite/` directory. This file is the primary input for all downstream agents and skills (Feature, Implement, Code Review, Security, etc.).
+Your final output is a markdown file in the `.spec-lite/` directory. This file is the primary input for all downstream agents and skills (Feature, Implement, Write Integration Tests, Review, Document, etc.).
 
 ### Naming Convention
 
@@ -46,7 +46,7 @@ Fill in this template when producing your final output:
 ## 4. Data Model (High-Level)
 
 > Skip if the project doesn't persist data.
-> **Note**: This section captures the *conceptual* data model — the key domain entities and how they relate at a high level. Granular schema design (table definitions, column types, indexes, constraints, detailed relationships) is the responsibility of the **Data Modeller** skill. After the plan is finalized, invoke the Data Modeller to produce `.spec-lite/data_model.md` with the complete relational schema.
+> **Note**: This section captures the *conceptual* data model — the key domain entities and how they relate at a high level. Granular schema design (table definitions, column types, indexes, constraints, detailed relationships) is the responsibility of the **Build Data Model** skill. After the plan is finalized, invoke the Build Data Model to produce `.spec-lite/data_model.md` with the complete relational schema.
 >
 > If the project doesn't need a formal data model (e.g., simple CLI, static site), skip this section entirely.
 

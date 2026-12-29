@@ -86,14 +86,14 @@ describe("catalog integrity", () => {
         "plan-feature",
         "review",
         "ux-design",
-        "yolo",
+        "loop",
       ].sort()
     );
   });
 
   it("declares 28 emitted events across the wired roles and checkpoint signals", () => {
     // brainstorm 2 + ux-design 2 + plan 2 + plan-feature 2 + plan-critic 2
-    // + feature 3 + implement 5 + review 3 + fix 2 + yolo 2
+    // + feature 3 + implement 5 + review 3 + fix 2 + loop 2
     // + hook.error 1 + checkpoint 2 = 28
     expect(emittedEventNames()).toHaveLength(28);
   });
@@ -109,7 +109,7 @@ describe("catalog integrity", () => {
       (e) => e.status === "emitted" && e.provides.includes("changes")
     ).map((e) => e.name);
     // implement.post, implement.task.post and fix.post also follow capture,
-    // but Plan, Review and YOLO runs (and fixes without a name) carry no
+    // but Plan, Review and loop runs (and fixes without a name) carry no
     // changeset there, so a hook needing one declares `requires`.
     expect(withChanges).toEqual(["implement.feature.post"]);
     // A *.pre event must never claim to provide changes — nothing has been
@@ -123,7 +123,7 @@ describe("catalog integrity", () => {
     const withFeature = EVENT_CATALOG.filter(
       (e) => e.status === "emitted" && e.provides.includes("feature")
     ).map((e) => e.name);
-    // implement.pre/post fire in Plan, Review, Change and YOLO runs too, and
+    // implement.pre/post fire in Plan, Review, Change and loop runs too, and
     // Review Mode fires implement.task.post per finding, often with no feature.
     expect(withFeature.sort()).toEqual(
       [

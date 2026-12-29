@@ -25,26 +25,32 @@ flowchart LR
   PF[Plan Feature shortcut] --> I[Implement]
   CH[Small change, no spec] -->|Change Mode| I
   F --> I
-  I --> U[Unit Tests]
-  I --> IT[Integration Tests]
+  I --> U[Write Unit Tests optional]
+  I --> IT[Write Integration Tests]
   I --> UI[Test UI: browser check + few E2E tests]
-  I --> R[Review: code + security + performance]
+  IT --> R[Review: code + security + performance + UI]
+  UI --> R
+  I --> R
+  A --> DO[DevOps optional]
   R -->|defects| X[Fix]
   X --> R
-  I --> D[Document]
+  R --> D[Document]
   D --> DD[Design]
   D --> DF[Feature docs]
   D --> DU[Usage]
   D --> DR[README]
 ```
 
-**Memorize**, **TODO**, **Tool Helper**, **Help**, and **YOLO** are cross-cutting. YOLO orchestrates the pipeline; it does not replace specialist instructions.
+Integration and E2E tests come before Review, so that Review also judges the tests and any fixes they led to.
+
+**Memorize**, **TODO**, **Tool Helper**, **Hook Helper**, **Skill Builder**, **Help**, and **Spec Loop** are cross-cutting. Spec Loop runs the pipeline by delegating to the other roles; it does not replace their instructions.
 
 ## Artifact Ownership
 
 | Artifact / field | Writer | Readers / contract |
 |---|---|---|
 | `.spec-lite/memory.md` | Memorize; core roles following Memory Capture | All relevant roles treat entries as hard requirements; only Memorize reorganizes |
+| `.spec-lite/brainstorm.md` | Brainstorm | Plan reads it only when the user asks |
 | `.spec-lite/plan*.md` content and IDs | Plan; Feature may back-fill legacy ID rows | Downstream roles; user edits win |
 | Plan `Spec File` | Feature | Implement and Review resolve specs from it |
 | Plan `Status` | Implement only | Feature/Review/Document read only |
@@ -59,12 +65,18 @@ flowchart LR
 | `.spec-lite/reviews/ui_check_<scope>.md` | Test UI (Check, run directly) | Problems seen in the browser; changes no code. Inside Implement, Fix, or Review the result goes in that role's report |
 | `.spec-lite/ui-checks/` | Test UI and roles running a UI check | Local screenshots; the folder ignores itself in Git |
 | Plan **Key Journeys** | Plan | The only journeys that may have an E2E browser test |
-| `.spec-lite/data_model.md` | Build Data Model | Feature/Implement/Review treat it as authoritative schema |
+| `.spec-lite/data_model.md` | Build Data Model | Architect/Feature/Implement/Review treat it as authoritative schema |
+| `.spec-lite/architect_<name>.md` | Architect | DevOps implements it; Feature and Review read its constraints |
+| `.spec-lite/reviews/plan_critique*.md` | Plan Critic | Findings about a plan; Plan revises the plan |
+| `.spec-lite/features/unit_tests_<name>.md`, `integration_tests_<name>.md` | Write Unit Tests, Write Integration Tests | Test plans that trace to `FEAT-###` and `TASK-###` |
 | `.spec-lite/feature-summary.md` | Implement (all modes) and Fix | AI-facing current behavior; headings retain `FEAT-###` |
 | `.spec-lite/reviews/review_<scope>.md` | Review; Fix/Implement may add resolution notes | Review recommends; Fix/Implement remediate |
 | `.spec-lite/TODO.md` | TODO plus roles tracking out-of-scope work | Backlog only, never implicit current scope |
 | `README.md`, configured docs | Document writer family | Human-facing current state |
-| `.spec-lite/yolo_state.md` | YOLO | Resume after reconciling durable `spec-lite next` control state |
+| `.spec-lite/hooks.json` | User; Hook Helper and `spec-lite hook setup` on request | CLI hook registry; no other role edits it |
+| `.spec-lite/tools/` | Tool Helper | Every role may run the tools, never change them |
+| `.spec-lite/skills/<name>/` | Skill Builder | Project-local skills that reuse spec-lite roles |
+| `.spec-lite/loop_state.md` | Spec Loop | Resume after reconciling durable `spec-lite next` control state |
 | `<git-common-dir>/spec-lite/` decisions/actions/events | CLI (tracked runs) | Local runtime state shared by linked worktrees; never commit, package or attach by default |
 
 ## Precedence and Conflicts
@@ -84,7 +96,18 @@ Never silently reinterpret a conflict. Surface the exact competing rules and the
 - Feature and implementation Plan Modes use a fresh subagent per feature, sequentially. Precompute legacy feature IDs before fan-out; serialize writes to shared plans/docs.
 - Conversation history is not an artifact. Re-read memory, plan, spec, and current code for each isolated feature.
 - If a mandatory artifact is missing, stop and name the producer that must create it. Do not invent or silently skip it.
-- If multiple plan files exist in `.spec-lite/`, ask the user which plan applies.
+- If multiple plan files exist in `.spec-lite/`, ask the user which plan applies. A delegate uses the plan its caller names.
+
+## Delegated Runs
+
+Some roles normally stop for the user's approval. When a caller such as **Spec Loop** says that the user's confirmed run authorizes the work, the role:
+
+- treats the confirmed scope and recorded answers as that approval, and does not pause for its usual confirmations;
+- chooses its recommended option for anything still open, and records the choice as an assumption in its artifact;
+- returns questions to its caller, and stops, when an answer would change product behavior, the architecture, the cost, or the scope;
+- never takes this as permission for external actions, destructive operations, new dependencies the user has not allowed, or answers to a hook's question.
+
+Only a caller that holds the user's explicit confirmation can give this authorization. Without it, the role's normal approval steps apply.
 
 ## Deterministic Feature IDs
 
@@ -145,7 +168,7 @@ At task end, Implement, Fix, Feature, Plan, Plan Feature, Review, Brainstorm, UX
 
 ## Hook Protocol
 
-Hook-wired roles are Brainstorm, UX Design, Plan, Plan Feature, Feature, Implement, Review, Fix, Plan Critic and YOLO. They call `spec-lite hook run <event> --tracked` at their marked boundaries. A tracked run saves IDs, so it can pause for a gate or checkpoint, hand off and resume. A manual call without `--tracked` dispatches once and cannot pause, so it refuses events that have gates, checkpoints or hand-off hooks.
+Hook-wired roles are Brainstorm, UX Design, Plan, Plan Feature, Feature, Implement, Review, Fix, Plan Critic and Spec Loop. They call `spec-lite hook run <event> --tracked` at their marked boundaries. A tracked run saves IDs, so it can pause for a gate or checkpoint, hand off and resume. A manual call without `--tracked` dispatches once and cannot pause, so it refuses events that have gates, checkpoints or hand-off hooks.
 
 ### Registry and suppression
 
@@ -155,11 +178,11 @@ Outside a Git checkout, events with only stateless hooks run without durable con
 
 ### Scope and context
 
-Resolve root scope before the pre event: `--feature FEAT-###`, `--payload plan=<file>`, `--payload name=<fix>`, `--payload change=<change>` (Implement Change Mode, never with `--feature`), `--payload scope=<review/spec-key>`, `--payload artifact=<brainstorm-or-ux-design-file>`, or `--payload yolo=<run-id>`. The returned context binds workflow, execution, chain, owner generation and workspace. Keep `--execution <id>` and any `--action <id>` on subsequent events. A delegated child uses `--parent <parent-execution-id>` and receives its own execution context.
+Resolve root scope before the pre event: `--feature FEAT-###`, `--payload plan=<file>`, `--payload name=<fix>`, `--payload change=<change>` (Implement Change Mode, never with `--feature`), `--payload scope=<review/spec-key>`, `--payload artifact=<brainstorm-or-ux-design-file>`, or `--payload loop=<run-id>`. The returned context binds workflow, execution, chain, owner generation and workspace. Keep `--execution <id>` and any `--action <id>` on subsequent events. A delegated child uses `--parent <parent-execution-id>` and receives its own execution context.
 
 When invoked through a saved action, use its returned start command instead of creating another root execution. Logical target IDs resolve to the provider's installed role or exported instructions. Hosts without native subagents can execute those instructions in the current session.
 
-Process `SPEC-LITE-CONTEXT` and `SPEC-LITE-WORKTREE` first. All later reads, edits, tests, scope changes and hook calls use that workspace. The Git workflow builtins still prepare/reuse one worktree for a feature, fix, change, plan or YOLO run, and the capture builtins record authoritative changeset scope.
+Process `SPEC-LITE-CONTEXT` and `SPEC-LITE-WORKTREE` first. All later reads, edits, tests, scope changes and hook calls use that workspace. The Git workflow builtins still prepare/reuse one worktree for a feature, fix, change, plan or loop run, and the capture builtins record authoritative changeset scope.
 
 ### Pause and resume
 
@@ -242,14 +265,17 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 ```text
 .spec-lite/
 ├── memory.md
+├── hooks.json
+├── brainstorm.md
 ├── plan.md / plan_<name>.md
+├── architect_<name>.md
 ├── ux_design.md / ux_design_<name>.md
 ├── DESIGN.md
 ├── ux/<name>/preview.html
 ├── data_model.md
 ├── feature-summary.md
 ├── TODO.md
-├── yolo_state.md
+├── loop_state.md
 ├── features/
 │   ├── FEAT-###-<name>/
 │   │   ├── spec.md
@@ -269,7 +295,9 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 │       └── fix_<issue>.json
 ├── ui-checks/            (local screenshots, ignored by Git)
 ├── devops/
-└── stacks/
+├── skills/<name>/SKILL.md
+├── stacks/
+└── tools/
 ```
 
 Use snake_case artifact names, `FEAT-###`, `TASK-###`, `REV-###`, and `UX-###` (design decisions, unique within one record). Standardize `feature-summary.md` (hyphen). Generated artifacts include `<!-- Generated by spec-lite | <role>: <name> | date: <date> -->`.

@@ -91,8 +91,11 @@ user content in those files is retained.
 ├── ux/                        Local design previews
 ├── ui-checks/                 Local screenshots from UI checks; ignored by Git
 ├── data_model.md              Relational model, when used
+├── architect_<name>.md        Cloud and system architecture, when used
+├── devops/                    Infrastructure artifacts, when used
 ├── TODO.md                    Deferred enhancement backlog
-├── yolo_state.md              Resumable autonomous-run state
+├── loop_state.md              Progress of a Spec Loop run
+├── skills/                    Project skills made with Skill Builder
 └── tools/                     Project-specific context helpers
 ```
 
@@ -152,7 +155,7 @@ sources, timestamps, the optional project profile, and documentation settings:
 
 ```json
 {
-  "version": "0.5.2",
+  "version": "0.6.0",
   "format": "v2",
   "provider": "codex",
   "providers": ["codex", "claude-code"],

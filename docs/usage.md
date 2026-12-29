@@ -27,7 +27,7 @@ Every command supports `-h, --help`; the root command also supports
 
 ```bash
 spec-lite init
-spec-lite init --ai codex,copilot --exclude yolo --force
+spec-lite init --ai codex,copilot --exclude loop --force
 spec-lite init --ai codex,claude-code --skip-profile --force
 ```
 
@@ -69,7 +69,7 @@ Update performs the complete project migration:
   `providers`, and collects the `documentation` section when it is missing;
 - offers newly detected but unconfigured harnesses as opt-in providers;
 - restores missing selected stack baselines without overwriting edited ones;
-- detects obsolete v0.1.x outputs and asks before deleting them;
+- detects outputs of roles that were removed or renamed, and asks before deleting them;
 - migrates flat `.spec-lite/features/feature_<name>.md` specs into ID-prefixed
   directories, preserving both canonical `FEAT-###` and legacy Plan Feature
   `FEAT-FP-###` IDs and rewriting plan and feature-summary links;
@@ -85,7 +85,7 @@ Update performs the complete project migration:
 ```bash
 spec-lite install --global
 spec-lite install --global --ai codex,claude-code,copilot,pi
-spec-lite install --global --ai codex --exclude yolo --force
+spec-lite install --global --ai codex --exclude loop --force
 ```
 
 | Option | Default | Summary |
@@ -174,7 +174,7 @@ spec-lite hook run fix.post --payload name=auth-issue --payload summary="Fix tok
 |---|---|---|
 | `--feature <id>` | none | Feature ID, such as `FEAT-012` or legacy `FEAT-FP-007`; adds the feature directory, spec, and changeset to the payload |
 | `--task <id>` | none | Task ID, such as `TASK-003` |
-| `--payload <kv>` | none | Additional payload `key=value`; repeat for several. `plan=<file>`, `name=<fix name>`, `change=<change name>`, and `yolo=<Run ID>` choose the work for the [Git workflow hooks](features/hooks-git-workflow.md) |
+| `--payload <kv>` | none | Additional payload `key=value`; repeat for several. `plan=<file>`, `name=<fix name>`, `change=<change name>`, and `loop=<Run ID>` choose the work for the [Git workflow hooks](features/hooks-git-workflow.md) |
 | `--dry-run` | `false` | Resolve and print what would run, without running anything; `${env:...}` values are redacted, as they are in hook output and the audit log. Previews gates and checkpoints too |
 | `--json` | `false` | Machine-readable report instead of the human summary |
 | `--skip <name>` | none | Skip a hook for this call; repeat for several, or use `*` for all. `SPEC_LITE_SKIP_HOOKS` does the same for a whole process |

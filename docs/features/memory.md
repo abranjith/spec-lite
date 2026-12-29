@@ -49,8 +49,11 @@ Remember that all timestamps are UTC and all API errors use the shared error env
 ├── ux/                        Local design previews
 ├── ui-checks/                 Local screenshots from UI checks; ignored by Git
 ├── data_model.md              Relational model, when used
+├── architect_<name>.md        Cloud and system architecture, when used
+├── devops/                    Infrastructure artifacts, when used
 ├── TODO.md                    Deferred enhancement backlog
-├── yolo_state.md              Resumable autonomous-run state
+├── loop_state.md              Progress of a Spec Loop run
+├── skills/                    Project skills made with Skill Builder
 └── tools/                     Project-specific context helpers
 ```
 
@@ -76,6 +79,6 @@ Roles never modify these tools; the Tool Helper skill owns changes to them.
 
 ## Related
 
-- [Agents and skills](agents-and-skills.md) — Memorize, Todo, and Tool Helper
+- [Agents and skills](agents-and-skills.md) — Memorize, TODO, and Tool Helper
 - [Review](review.md) — how committed changesets become review scope
 - [Architecture](../architecture.md#project-state) — where this sits in the design

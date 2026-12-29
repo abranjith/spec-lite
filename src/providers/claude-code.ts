@@ -7,6 +7,7 @@ import {
   getPromptOutputName,
   hasPromptName,
   isPromptOnly,
+  TYPICAL_FLOW,
 } from "../utils/prompts.js";
 import {
   hasSpecPrefix,
@@ -222,7 +223,7 @@ export function generateClaudeRootMd(
     "",
     "The following specialist agents and skills are available:",
     "",
-    "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
+    TYPICAL_FLOW,
     "",
     "**Agent files** (`.claude/agents/`):",
     "",
@@ -288,9 +289,13 @@ export function generateClaudeRootMd(
     "├── brainstorm.md",
     "├── plan.md                    # Default plan (simple projects)",
     "├── plan_<name>.md              # Named plans (complex projects)",
+    "├── ux_design.md               # UX design record, when used",
+    "├── data_model.md              # Relational model, when used",
+    "├── feature-summary.md         # Current behavior of implemented features",
     "├── TODO.md",
     "├── memory.md",
-    "├── features/",
+    "├── hooks.json                 # Hook registry, when used",
+    "├── features/                  # FEAT-###-<name>/spec.md",
     "└── reviews/",
     "```",
     ""

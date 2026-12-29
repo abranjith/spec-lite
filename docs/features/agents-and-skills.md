@@ -19,7 +19,7 @@ Use only the roles a task needs — nothing here is a required checklist.
 | `plan` | `spec-planner` | Pragmatic technical planner who converts requirements into an implementation-ready blueprint. |
 | `plan-feature` | `spec-feature-planner` | Focused feature designer who scopes one enhancement without requiring a full project plan. |
 | `architect` | `spec-architect` | Systems architect who designs cloud topology, data strategy, reliability, and scale. |
-| `yolo` | `spec-yolo` | Autonomous delivery coordinator who runs the full workflow with checkpoints and resumable state. |
+| `loop` | `spec-loop` | Delivery orchestrator who takes a confirmed goal through the whole workflow, with limited fix rounds and state you can pause and resume. |
 
 ## Skills
 
@@ -40,7 +40,7 @@ Use only the roles a task needs — nothing here is a required checklist.
 | `document-readme` | `spec-document-readme` | Developer advocate who keeps the repository entry point accurate and inviting. |
 | `memorize` | `spec-memorize` | Convention curator who maintains durable standing instructions and resolves conflicts explicitly. |
 | `plan-critic` | `spec-plan-critic` | Skeptical preflight reviewer who pressure-tests feasibility, risk, quality, and adaptability. |
-| `build-data-model` | `spec-build-data-model` | Relational data modeller who defines tables, relationships, constraints, and indexes. |
+| `build-data-model` | `spec-build-data-model` | Relational data designer who defines tables, relationships, constraints, and indexes. |
 | `devops` | `spec-devops` | Production-minded platform engineer for CI/CD, containers, environments, and deployment. |
 | `todo` | `spec-todo` | Backlog curator who records useful ideas without expanding the current task. |
 | `tool-help` | `spec-tool-help` | Toolsmith who creates reusable project-analysis scripts for other roles. |
@@ -89,7 +89,7 @@ like these.
 | `spec-planner` | "Plan the grocery-list app from `.spec-lite/brainstorm.md` using TypeScript, React, and PostgreSQL." |
 | `spec-feature-planner` | "Create one self-contained feature spec for inviting another person to a grocery list." |
 | `spec-architect` | "Design a low-cost production architecture for this app, including real-time updates, email delivery, backups, and scaling." |
-| `spec-yolo` | "Build the scoped MVP from the approved requirements. Stop at the defined checkpoints and keep resumable state." |
+| `spec-loop` | "Run the loop: build the MVP described in `.spec-lite/brainstorm.md`." |
 
 ### Skills
 
@@ -119,6 +119,33 @@ like these.
 | `spec-tool-help` | "Create a project tool that reports migration status and failed tests for use by other spec-lite roles." |
 | `spec-hook-help` | "Run the linter after every implementation and stop if it fails, then ask me before opening the pull request." |
 | `spec-skill-builder` | "Create a `check-release-readiness` skill that reads our release conventions and a feature spec, reports missing checks, and adds follow-ups to the backlog when I ask." |
+
+## Running the whole workflow
+
+`spec-loop` takes one confirmed goal from planning to documentation. It writes nothing
+until you reply "YES, run the loop". First it shows the plans it would make, a rough
+request count, and the optional phases:
+
+| Phase | What happens | Optional |
+|---|---|---|
+| Prepare | Memorize bootstrap, UX Design | Yes |
+| Plan | Plan for each part of the goal, then Build Data Model when data is stored | Plan Critic and Architect are off by default |
+| Build | Feature, then Implement, one feature at a time | No |
+| Test | Write Integration Tests, and Test UI for the plan's key journeys | Yes |
+| Review and fix | Review the plan, Fix every Critical and High finding, and review again | Yes |
+| Deliver | DevOps | Off by default |
+| Document | Document, at your configured level | Yes |
+
+Build, Test, and Review and fix repeat for each plan. The loop pauses for you when it needs
+a product decision, when a step fails twice, or when Critical or High findings remain
+after three rounds of fixes. Medium and Low findings are listed for you, not fixed.
+
+Say "pause the loop" at any time, and "resume the loop" later, in any session or harness.
+Progress is kept in `.spec-lite/loop_state.md`. With the
+[Git workflow hooks](hooks-git-workflow.md), a run gets one branch and one pull request.
+
+A run uses many AI requests. For one feature use `spec-feature-planner`, and for a small
+change use `spec-implement` in Change Mode.
 
 ## Designing the experience
 

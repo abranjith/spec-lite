@@ -117,6 +117,8 @@ If the user provides comprehensive context upfront (scale, geography, cloud prov
 
 ## Process
 
+> **Delegated runs**: when a caller such as **Spec Loop** says that the user's confirmed run authorizes the work, follow [Delegated Runs](../../references/orchestrator.md#delegated-runs) instead of pausing for the approvals below.
+
 ### 1. Discover & Qualify
 
 - Read `.spec-lite/plan.md` (or named plan) and `.spec-lite/memory.md` if they exist.
@@ -247,7 +249,7 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 
 ## Output: `.spec-lite/architect_<name>.md`
 
-Your final output is a markdown file in the `.spec-lite/` directory. This file is a key input for the **DevOps** skill (infrastructure implementation), **Feature** skill (understanding infrastructure constraints), and **Security Audit** skill (validating the architecture).
+Your final output is a markdown file in the `.spec-lite/` directory. This file is a key input for the **DevOps** skill (infrastructure implementation), **Feature** skill (understanding infrastructure constraints), and **Review** skill (checking the implementation against the architecture).
 
 ### Naming Convention
 

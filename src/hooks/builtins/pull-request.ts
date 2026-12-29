@@ -312,7 +312,7 @@ function pullRequestTitle(
   const subject =
     state.kind === "plan"
       ? path.posix.basename(state.plan ?? state.name)
-      : state.kind === "yolo"
+      : state.kind === "loop"
         ? undefined
         : (state.feature ?? payload.feature?.id);
   return `${subject ? `${subject}: ` : ""}${summary}`.slice(0, 200);

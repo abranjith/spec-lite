@@ -26,7 +26,7 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 | **Plan** | Create a complete technical blueprint and feature table | `.spec-lite/plan.md` or `plan_<name>.md` |
 | **Plan Feature** | Specify one focused enhancement without a full plan | `.spec-lite/features/FEAT-###-<name>/spec.md` |
 | **Architect** | Design future cloud/system architecture and tradeoffs | `.spec-lite/architect_<name>.md` |
-| **YOLO** | Run the confirmed end-to-end pipeline autonomously | All pipeline artifacts + `yolo_state.md` |
+| **Spec Loop** | Take a confirmed goal through the whole pipeline without supervision | All pipeline artifacts + `loop_state.md` |
 
 ## Skills
 
@@ -61,7 +61,8 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 ```text
 spec-lite init → memorize bootstrap → brainstorm (optional)
 → UX design (optional) → plan → build data model (if persistent) → feature → implement
-→ integration tests → review (checks the UI in a browser) → document full
+→ write integration tests → test UI (E2E tests for key journeys)
+→ review (checks the UI in a browser) → document full
 ```
 
 ### Existing codebase documentation
@@ -81,7 +82,7 @@ plan feature → implement → review feature <name> → document update <name>
 ### Planned multi-feature delivery
 
 ```text
-feature plan mode → implement plan mode → integration tests
+feature plan mode → implement plan mode → write integration tests
 → review plan <plan-file> → document full/update
 ```
 
@@ -124,8 +125,10 @@ plan → build data model → feature → implement
 ### Fully autonomous
 
 ```text
-yolo <goal> → explicitly confirm → pause/resume through .spec-lite/yolo_state.md
+run the loop: <goal> → confirm scope and optional phases → pause the loop / resume the loop
 ```
+
+**Spec Loop** plans the goal, then builds, tests, reviews, and fixes one plan at a time, and documents the result. It asks its questions before it starts. It pauses for you when it needs a product decision, or when Critical or High findings remain after three rounds of fixes. State is kept in `.spec-lite/loop_state.md`.
 
 ## Choosing Review Scope
 
@@ -158,6 +161,6 @@ State what exists and what you want next, for example:
 - “I have `plan_checkout.md`; generate all missing feature specs.”
 - “Review feature checkout.”
 - “Document this existing repository at full level.”
-- “Resume YOLO.”
+- “Resume the loop.”
 
 Help should inspect relevant `.spec-lite` artifacts, identify the current stage, and recommend only the next one or two useful roles. It does not create implementation artifacts itself.

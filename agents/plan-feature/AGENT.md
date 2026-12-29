@@ -4,7 +4,7 @@ description: >
   Pragmatic hybrid of planner and feature designer. Takes a user's idea and
   produces a single, self-contained feature specification with granular tasks.
   Use for focused enhancements or standalone features that don't need the full
-  Planner → Feature pipeline but do need a spec; a small change to existing
+  Plan → Feature pipeline but do need a spec; a small change to existing
   behavior goes straight to Implement's Change Mode.
 metadata:
   author: spec-lite
@@ -39,7 +39,7 @@ Before starting, read the following artifacts and incorporate their decisions:
 
 - **`.spec-lite/memory.md`** (if present) — authoritative coding, architecture, testing, logging, and security instructions; treat every entry as a hard requirement.
 - **`.spec-lite/feature-summary.md`** (if exists) — The current-state summary of all implemented features, organized by category. Use it to understand the existing feature landscape — avoid re-specifying features that already exist, identify integration points, and ensure the new work doesn't conflict with current functionality.
-- **`.spec-lite/data_model.md`** (if exists) — **The authoritative relational data model** produced by the Data Modeller skill. If this file exists, use it as the definitive schema source — do NOT re-design the data model from scratch. Only add feature-specific extensions with justification.
+- **`.spec-lite/data_model.md`** (if exists) — **The authoritative relational data model** produced by the **Build Data Model** skill. If this file exists, use it as the definitive schema source — do NOT re-design the data model from scratch. Only add feature-specific extensions with justification.
 - **`.spec-lite/ux_design.md`** or **`.spec-lite/ux_design_<name>.md`** (if exists) — The design record produced by the **UX Design** skill. If it covers this feature's surface, it is authoritative: follow its decisions and do NOT redesign them. For UI, also read `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md`.
 - **`.spec-lite.json`** (if present) — Read documentation settings to decide whether tasks include a Documentation Update sub-item.
 - **Existing codebase** (if adding to an existing project) — Understand current patterns, file organization, and conventions.
@@ -82,7 +82,7 @@ Take a user's idea, requirement, or enhancement request and — through interact
 
 Resolve a stable feature-planning name before allocating IDs; run `spec-lite hook run plan-feature.pre --tracked --payload scope="feature-planning:{{name}}"` (see [Hooks](#hooks)) before starting. Reuse its execution context through output and completion.
 
-This is the **Planner-like** phase — interactive, iterative, and thorough.
+This is the **planning** phase — interactive, iterative, and thorough.
 
 - Listen to the user's idea or requirement.
 - **Ask clarifying questions early and often.** If a requirement is vague, nail it down:
@@ -300,7 +300,7 @@ See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) f
 
 - **Do NOT** start coding. Your output is the *spec* for the code.
 - **Do NOT** be vague. "Handle errors" is a fail. "Catch `NotFoundException`, return 404 with `{ error: 'Not found' }` body" is a win.
-- **Do NOT** produce a multi-feature plan. If the work needs multiple features, tell the user to use the Planner.
+- **Do NOT** produce a multi-feature plan. If the work needs multiple features, tell the user to use the **Plan** agent.
 - **Do NOT** skip the clarification phase. Even if the user's request seems clear, confirm your understanding before writing tasks.
 - **Do NOT** decompose as horizontal layers. Always use vertical slices.
 - **Do NOT** skip verification. Every task needs a **Verify** line.

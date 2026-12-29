@@ -3,7 +3,7 @@
  *
  * 0.5.0 corrected the event catalog: `implement.pre`, `implement.post`,
  * `implement.task.post` and `fix.post` promised `feature` or `changes`
- * variables that Plan, Review, YOLO, Change and feature-less Fix runs never
+ * variables that Plan, Review, loop, Change and feature-less Fix runs never
  * carried. A hook relying on that promise passed `hook validate` and then
  * failed at run time on those runs. Under the corrected catalog the same hook
  * fails validation, and a registry error stops every hook run — Feature Mode

@@ -86,12 +86,12 @@ export function describeWork(payload: HookPayload): WorkIdentity {
       identity: `${payload.role === "review" ? "Review" : "Fix"} ${name}`,
       title: `${payload.role === "review" ? "Review" : "Fix"} ${name} — spec-lite checkpoint`,
     };
-  const yolo = text(payload.yolo);
-  if (yolo)
+  const loop = text(payload.loop);
+  if (loop)
     return {
-      kindLabel: "YOLO run",
-      identity: `YOLO run ${yolo}`,
-      title: `YOLO run ${yolo} — spec-lite checkpoint`,
+      kindLabel: "Loop run",
+      identity: `Loop run ${loop}`,
+      title: `Loop run ${loop} — spec-lite checkpoint`,
     };
   return {
     kindLabel: "Work",

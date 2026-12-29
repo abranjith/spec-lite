@@ -88,7 +88,7 @@ export interface PullRequestOptions {
 
 /** What a workflow is scoped to; decides its branch name and who completes it. */
 export type WorkflowKind =
-  "feature" | "fix" | "change" | "review" | "plan" | "yolo";
+  "feature" | "fix" | "change" | "review" | "plan" | "loop";
 
 /** The managed worktree handed to the calling agent (`SPEC-LITE-WORKTREE`). */
 export interface WorktreeInfo {

@@ -26,7 +26,7 @@ import {
 
 useGitWorkspace();
 
-describe("plan and YOLO workflows", () => {
+describe("plan and loop workflows", () => {
   async function writePlan(at = root): Promise<void> {
     await fs.outputFile(
       path.join(at, otherDir, "spec.md"),
@@ -111,15 +111,15 @@ describe("plan and YOLO workflows", () => {
     );
   });
 
-  it("keeps a YOLO run in one workflow; features listed by plans written inside it join it", async () => {
+  it("keeps a loop run in one workflow; features listed by plans written inside it join it", async () => {
     await configure([prepareHook()]);
     const run = await runEvent({
       root,
       event: "implement.pre",
-      extra: { yolo: "yolo-20261006-store" },
+      extra: { loop: "loop-20261006-store" },
     });
     const tree = run.payload.worktree!;
-    expect(tree.branch).toBe("yolo/20261006-store");
+    expect(tree.branch).toBe("loop/20261006-store");
     await writePlan(tree.path);
     const feature = await runEvent({
       root,
@@ -134,7 +134,7 @@ describe("plan and YOLO workflows", () => {
     });
     expect(otherPlan.exitCode).toBe(1);
     expect(otherPlan.results[0].message).toContain(
-      "belongs to yolo:20261006-store"
+      "belongs to loop:20261006-store"
     );
   });
 

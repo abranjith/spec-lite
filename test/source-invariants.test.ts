@@ -73,7 +73,7 @@ const hookWiredRoles = [
   "brainstorm",
   "ux_design",
   "plan_critic",
-  "yolo",
+  "loop",
 ];
 
 describe("source catalog", () => {

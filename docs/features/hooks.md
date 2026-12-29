@@ -7,7 +7,7 @@ more events and says what to do there: run a linter, call a webhook, hand off to
 another skill, stop for a check that must pass, or pause to ask you a question.
 
 > **You don't run hooks; the roles do.** Brainstorm, UX Design, Plan, Plan Feature, Feature,
-> Implement, Review, Fix, Plan Critic, and YOLO fire their events themselves. You
+> Implement, Review, Fix, Plan Critic, and Spec Loop fire their events themselves. You
 > add hooks to `.spec-lite/hooks.json`, check them with `spec-lite hook
 > validate`, and they fire on the next run. See [Running hooks
 > yourself](#running-hooks-yourself) for the few times you'd call one by hand.
@@ -276,7 +276,7 @@ Hand-offs are how one role chains into another automatically:
 }
 ```
 
-`implement.post` also fires for Plan, Review, Change, and YOLO runs, which have
+`implement.post` also fires for Plan, Review, Change, and loop runs, which have
 no feature, so `requires` limits this hand-off to runs that have one. See
 [Hooks that need a feature](#hooks-that-need-a-feature-or-a-change).
 
@@ -542,7 +542,7 @@ or `review fix` before `spec-lite worktree cleanup` removes that worktree.
 
 - **Generated output is filtered out:** `dist/`, `build/`, `out/`, `node_modules/`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`, and `.spec-lite/` itself.
 - **Commit `changeset.json` with the work**, because Review reads it. Its content changes only when the set of changed files does. Capture times are in the local [audit log](#audit-log).
-- **Without a feature, change, or fix name** (Plan, Review, and YOLO runs), capture is skipped with a note rather than failing. Each feature's own run captures instead.
+- **Without a feature, change, or fix name** (Plan, Review, and loop runs), capture is skipped with a note rather than failing. Each feature's own run captures instead.
 - **Change and fix names become file names**, so they may use only letters, digits, `.`, `_`, and `-`. A change with any other name is rejected; a fix with one skips capture.
 - **Outside a Git repository**, capture is disabled and reported; Review falls back to the manual list.
 - **Disabling both builtins** turns capture off. Every other hook keeps working.
@@ -791,7 +791,7 @@ Write `${task.id:-none}` wherever a value may legitimately be absent.
 #### Hooks that need a feature or a change
 
 Some events fire for more than one kind of work. `implement.pre` and
-`implement.post` fire in Feature, Plan, Review, Change, and YOLO runs, and only
+`implement.post` fire in Feature, Plan, Review, Change, and loop runs, and only
 Feature Mode carries a feature. A hook that only makes sense for one kind of
 work lists the variable groups it needs in `requires`:
 
@@ -816,7 +816,7 @@ work lists the variable groups it needs in `requires`:
 `spec-lite update` adds `requires` for you to hooks written before 0.5.0 that use
 `${feature.*}` or `${changes.*}` on `implement.pre`, `implement.post`,
 `implement.task.post`, or `fix.post`. Earlier versions promised those variables
-there, though Plan, Review, and YOLO runs never had them. `update` checks
+there, though Plan, Review, and loop runs never had them. `update` checks
 `.spec-lite/hooks.json` and `~/.spec-lite/hooks.json`; `spec-lite install --global`
 checks the global file.
 
@@ -852,7 +852,7 @@ place a secret belongs: write an `Authorization` header as
 | `${plan.name}` | plan | Plan name: the plan file name without `plan_` and `.md`. | `orders` |
 | `${report.file}` | report | Workspace-relative path of the report the role wrote. | `.spec-lite/reviews/review_orders.md` |
 | `${verdict.code}` | verdict | Machine-readable verdict: Plan Critic `ready`, `revisions` or `replan`; Review `pass`, `changes-required` or `blocked`. | `ready` |
-| `${workflow.id}` | workflow — tracked runs | ID of the saved workflow (one per feature, plan, fix, change, review or YOLO run). Tracked runs only. | `w-1234` |
+| `${workflow.id}` | workflow — tracked runs | ID of the saved workflow (one per feature, plan, fix, change, review or loop run). Tracked runs only. | `w-1234` |
 | `${execution.id}` | execution — tracked runs | ID of the role run that fired the event. Tracked runs only. | `x-1234` |
 | `${action.id}` | action — optional | ID of the saved action this role run was started from, if any; write `${action.id:-none}`. | `a-1234` |
 | `${decision.id}` | decision — checkpoint events | Checkpoint ID, as used by `spec-lite decide`. | `d-1234` |
@@ -948,9 +948,9 @@ Mode's doesn't), so a template relying on it needs
 | `memorize.post` | memorize | planned | `summary` |
 | `todo.post` | todo | planned | `summary` |
 | `tool-help.post` | tool-help | planned | `summary` |
-| `yolo.pre` | yolo | emitted | — |
-| `yolo.post` | yolo | emitted | `summary` |
-| `yolo.phase.post` | yolo | planned | `summary` |
+| `loop.pre` | loop | emitted | — |
+| `loop.post` | loop | emitted | `summary` |
+| `loop.phase.post` | loop | planned | `summary` |
 | `hook.error` | * | emitted | `summary` |
 | `checkpoint.pending` | * | emitted | `decision`, `workflow`, `summary` |
 | `checkpoint.resolved` | * | emitted | `decision`, `decision-resolved`, `workflow`, `summary` |
@@ -1064,7 +1064,7 @@ an earlier version stays tracked until you `git rm --cached` it.
 | A secret appears in hook output or `hooks.log.jsonl` | The script read the variable itself and printed it | Don't print it, or pass it with `${env:X}` so spec-lite redacts it |
 | Builtin still active after disabling | The entry name doesn't match exactly | Reuse the exact name, such as `capture-changeset` |
 | `has no guaranteed value on implement.post` after upgrading | The hook uses `${feature.*}` or `${changes.*}`, which `implement.post` no longer promises | Run `spec-lite update`, or add `"requires": ["feature"]` yourself |
-| A hook is skipped with `requires feature, which this run does not carry` | The run has no feature: a Plan, Review, Change, or YOLO run | Expected. Remove `requires` and use `${name:-default}` if the hook should run anyway |
+| A hook is skipped with `requires feature, which this run does not carry` | The run has no feature: a Plan, Review, Change, or loop run | Expected. Remove `requires` and use `${name:-default}` if the hook should run anyway |
 | Changeset empty | No `--feature`, change, or fix name, no baseline, or not a Git repository | Check the `capture-baseline` result in the `hook run` output |
 | A hand-off didn't start | The run has no Git checkout, or the chain limit was reached | Run `spec-lite next` to see the saved state |
 

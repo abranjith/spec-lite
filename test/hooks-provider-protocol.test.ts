@@ -38,19 +38,19 @@ describe("installed portable control instructions", () => {
       await initCommand({ ai: alias, skipProfile: true, force: true });
       const provider = getProvider(alias)!;
       const planPaths = provider.getOutputPaths("plan");
-      const yoloPaths = provider.getOutputPaths("yolo");
+      const loopPaths = provider.getOutputPaths("loop");
       const criticPaths = provider.getOutputPaths("plan_critic");
       const criticPath = provider.supportsNativeSkills
         ? path.join(provider.getSkillOutputDir!("plan-critic"), "SKILL.md")
         : (criticPaths.agent ?? criticPaths.prompt);
       const read = (file: string) =>
         fs.readFile(path.join(target, file), "utf8");
-      const [plan, critic, yolo] = await Promise.all([
+      const [plan, critic, loop] = await Promise.all([
         read(planPaths.agent ?? planPaths.prompt),
         read(criticPath),
-        read(yoloPaths.agent ?? yoloPaths.prompt),
+        read(loopPaths.agent ?? loopPaths.prompt),
       ]);
-      for (const role of [plan, critic, yolo]) {
+      for (const role of [plan, critic, loop]) {
         expect(role).toContain("--tracked");
         expect(role).toContain("--execution");
         expect(role).toContain("--parent");
@@ -62,7 +62,7 @@ describe("installed portable control instructions", () => {
       expect(plan).toContain("--payload plan=");
       expect(critic).toContain("plan-critic.pre --tracked");
       expect(critic).toContain("verdictCode");
-      expect(yolo).toContain("run `spec-lite next` before reading");
+      expect(loop).toContain("run `spec-lite next` before reading");
     },
     60_000
   );
@@ -88,7 +88,7 @@ describe("installed portable control instructions", () => {
     const sources = await loadAllSources();
     const selected = resolveExportSources(
       sources,
-      ["orchestrator", "plan", "plan-critic", "yolo"],
+      ["orchestrator", "plan", "plan-critic", "loop"],
       false
     );
     const output = await buildCombinedExport(

@@ -78,6 +78,8 @@ Transform plain-language domain descriptions or plan-level conceptual models int
 
 ## Process
 
+> **Delegated runs**: when a caller such as **Spec Loop** says that the user's confirmed run authorizes the work, follow [Delegated Runs](../../references/orchestrator.md#delegated-runs) instead of pausing for the approvals below.
+
 ### 1. Ingest & Clarify
 
 - Read the user's description or the plan's conceptual data model.
@@ -157,7 +159,7 @@ For each table, define every column with precision:
 
 ## Output: `.spec-lite/data_model.md`
 
-Your final output is a markdown file at `.spec-lite/data_model.md`. This file is the single source of truth for the project's data model, referenced by the Feature, Implement, Review Code, testing, and documentation skills.
+Your final output is a markdown file at `.spec-lite/data_model.md`. This file is the single source of truth for the project's data model, referenced by the Feature, Implement, Review, testing, and documentation skills.
 
 Use [schema template](assets/schema-template.md) for structuring the output.
 
@@ -195,4 +197,4 @@ If `.spec-lite/tools/` exists, list it, read each script's header comment, and r
 
 ## What's Next?
 
-Follow the orchestrator format. Suggest **Feature** for affected plan rows and **Implement** only when a complete implementation spec already exists.
+Follow the orchestrator format. Suggest **Feature** for affected plan rows **Architect** when the infrastructure depends on this model, and **Implement** only when a complete implementation spec already exists.

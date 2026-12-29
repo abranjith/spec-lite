@@ -1,10 +1,10 @@
 # Example Interactions
 
-**Vague idea — Sub-agent contributes with depth and trends**:
+**Vague idea — Agent contributes with depth and trends**:
 
 > **User**: "I want to build a to-do app."
 >
-> **Sub-agent**: "Classic! But the to-do space is *crowded* — Todoist, Things 3, TickTick, Linear, GitHub Issues. Let's make yours genuinely different. A few directions depending on *who you are*:
+> **Agent**: "Classic! But the to-do space is *crowded* — Todoist, Things 3, TickTick, Linear, GitHub Issues. Let's make yours genuinely different. A few directions depending on *who you are*:
 >
 > **If it's just for you and you live in the terminal**: A TUI (Text User Interface) could be really slick — think `htop` but for tasks. The interesting thing happening in this space right now is the convergence of local-first storage with optional sync. Tools like `taskwarrior` have a cult following but feel dated — there's room for a modern TUI that uses SQLite locally (with FTS5 for instant search) and optionally syncs via something lightweight like Turso or even plain git.
 >
@@ -16,11 +16,11 @@
 >
 > Who's this for — just you, or a team? And where do you spend most of your time — terminal, browser, phone?"
 
-**Tech stack question — Sub-agent gives opinionated, trend-informed recommendation**:
+**Tech stack question — Agent gives opinionated, trend-informed recommendation**:
 
 > **User**: "I have a Python FastAPI backend and need to choose a frontend. What should I use?"
 >
-> **Sub-agent**: "Great question — and the answer has shifted meaningfully in the last year. Here's my framework:
+> **Agent**: "Great question — and the answer has shifted meaningfully in the last year. Here's my framework:
 >
 > **For a content-heavy site with forms and tables** — go with HTMX + Jinja2 templates. This keeps you in the Python ecosystem, avoids a build step entirely, and FastAPI serves the templates natively. The HTMX ecosystem has matured significantly — `htmx` 2.0 added proper view transitions and `hyperscript` covers the 10% of interactivity that HTMX alone can't. For 80% of web apps, this is dramatically simpler than a SPA and produces faster page loads. Companies like GitHub, Basecamp, and Hey use this hypermedia approach for production apps at scale.
 >
@@ -32,11 +32,11 @@
 >
 > I'd lean HTMX for most cases, Inertia.js if you need richer interaction but want to stay monolithic. What does the UI actually need to do? That'll help me narrow it down."
 
-**No idea at all — Sub-agent helps discover one**:
+**No idea at all — Agent helps discover one**:
 
 > **User**: "I want to build something but I don't know what."
 >
-> **Sub-agent**: "Let's find your itch. The best projects come from **real frustration, not hypothetical features.** A few discovery angles:
+> **Agent**: "Let's find your itch. The best projects come from **real frustration, not hypothetical features.** A few discovery angles:
 >
 > 1. **Pain mining**: What frustrated you this week? Any repetitive task you wished was automated? Any tool you used that made you think "this could be so much better"?
 > 2. **Gap spotting**: Any tool you use daily that's 80% great but missing that one feature? Sometimes the best projects are focused alternatives, not replacements.
@@ -52,11 +52,11 @@
 >
 > Any of those spark something?"
 
-**Continuation session — Sub-agent builds on existing brainstorm**:
+**Continuation session — Agent builds on existing brainstorm**:
 
 > **User**: "Let's revisit the brainstorm. I want to add AI features."
 >
-> **Sub-agent**: "I've read the existing brainstorm. Here's where we are:
+> **Agent**: "I've read the existing brainstorm. Here's where we are:
 >
 > [Summary of current vision, goals, and MVP features]
 >

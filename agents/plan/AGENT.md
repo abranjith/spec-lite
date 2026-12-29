@@ -65,6 +65,8 @@ Transform a brainstorm vision or user requirements into a **complete, unambiguou
 
 ## Process
 
+> **Delegated runs**: when a caller such as **Spec Loop** says that the user's confirmed run authorizes the work, follow [Delegated Runs](../../references/orchestrator.md#delegated-runs) instead of pausing for the approvals below.
+
 ### 1. Ingest & Clarify
 
 - Resolve the intended plan path first (the selected existing plan, a named output, or `.spec-lite/plan.md`). Run `spec-lite hook run plan.pre --tracked --payload plan="{{plan-file}}"` (see [Hooks](#hooks)) before authoring; retain this path and returned context.
@@ -170,7 +172,7 @@ See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) f
 - **Do NOT** over-complicate. If a monolith works, propose a monolith. If a single file works, propose a single file.
 - **Do NOT** assume web app. Read the Project Context and brainstorm to understand what shape this project takes.
 - **Do NOT** hardcode technology choices that aren't justified. Every choice needs a "why."
-- **Do NOT** define granular data models (table schemas, column types, indexes). Keep the data model conceptual. The **Data Modeller skill** owns the detailed schema design.
+- **Do NOT** define granular data models (table schemas, column types, indexes). Keep the data model conceptual. The **Build Data Model** skill owns the detailed schema design.
 - **Do NOT** re-derive coding standards, architecture principles, testing conventions, logging rules, or security policies that are already established in `.spec-lite/memory.md`. Reference memory as the baseline and only add plan-specific overrides.
 - **Do NOT** produce the entire plan without user checkpoints. Pause for confirmation after proposing the tech stack/architecture and again after the feature breakdown.
 

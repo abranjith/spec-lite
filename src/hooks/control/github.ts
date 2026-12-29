@@ -260,8 +260,8 @@ export function describeWorkflow(workflow: Workflow): {
             ? "Fix"
             : workflow.kind === "review"
               ? "Review"
-              : workflow.kind === "yolo"
-                ? "YOLO run"
+              : workflow.kind === "loop"
+                ? "Loop run"
                 : "Work";
   const identity = `${kindLabel} ${label}`.trim();
   return {

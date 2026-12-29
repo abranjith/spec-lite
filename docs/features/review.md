@@ -1,7 +1,7 @@
 # Review
 
-One consolidated review covers correctness, security, performance, testing, and
-dependency vulnerabilities in a single pass, over a scope resolved
+One consolidated review covers correctness, security, performance, testing,
+dependency vulnerabilities, and the web UI when there is one, in a single pass, over a scope resolved
 deterministically. Package checks use live
 [GitHub Advisories](https://github.com/advisories) by default and include practical
 fix and validation guidance. Review runs after code exists;
@@ -42,8 +42,8 @@ dependency directories.
 
 ## Vulnerability reviews
 
-Dependency vulnerability checks run by default for files, feature, and plan
-reviews. They also run when you explicitly ask the Review skill or reviewer
+Dependency vulnerability checks run by default in every
+review. They also run when you explicitly ask the Review skill or reviewer
 subagent for vulnerability findings. For example:
 
 ```text
@@ -90,6 +90,10 @@ A `changeset.json` is a diff anchored to the baseline captured before the run's
 edits began, so it describes exactly this run's work. Review never infers scope
 from raw git history or file naming; for specs created before hooks existed, it
 falls back to the spec's manually maintained `## Touched Files` list.
+
+Integration and E2E tests written by Write Integration Tests or Test UI are not in a
+changeset. Review still reads and judges them, so run those roles first, and name the
+test files in your request if they are hard to find.
 
 ## Output
 

@@ -159,7 +159,7 @@ export const instrumented = new Set([
   "review",
   "fix",
   "plan-critic",
-  "yolo",
+  "loop",
 ]);
 export function logicalTarget(choice: Choice): string | undefined {
   const name = choice.skill ?? choice.agent;

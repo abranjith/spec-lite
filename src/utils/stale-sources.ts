@@ -2,6 +2,7 @@ import path from "node:path";
 import fs from "fs-extra";
 import type { OutputScope, Provider, SourceItem } from "../providers/base.js";
 import { extractOutputContext } from "./output-preservation.js";
+import { legacySpecName, toSpecName } from "./naming.js";
 
 export interface RemovedSource {
   internalName: string;
@@ -9,7 +10,7 @@ export interface RemovedSource {
   agentName: string;
 }
 
-/** Sources removed or renamed in v0.2.0 and their historical output forms. */
+/** Sources removed or renamed since v0.2.0 and their historical output forms. */
 export const REMOVED_SOURCES: RemovedSource[] = [
   {
     internalName: "review-code",
@@ -32,6 +33,8 @@ export const REMOVED_SOURCES: RemovedSource[] = [
     promptName: "write_readme",
     agentName: "readme_writer",
   },
+  // Renamed to `loop` (spec-loop) in 0.6.0.
+  { internalName: "yolo", promptName: "yolo", agentName: "yolo" },
 ];
 
 function portable(value: string): string {
@@ -39,14 +42,21 @@ function portable(value: string): string {
 }
 
 function legacyFileNames(source: RemovedSource): Set<string> {
-  return new Set([
-    `spec.${source.promptName}.prompt.md`,
-    `spec.${source.promptName}.md`,
-    `spec.${source.promptName}.toml`,
-    `spec.${source.agentName}.agent.md`,
-    `spec.${source.agentName}.md`,
-    `spec.${source.agentName}.toml`,
-  ]);
+  // Dotted names before 0.5.0, Agent Skills names since.
+  return new Set(
+    [legacySpecName, toSpecName].flatMap((format) => {
+      const prompt = format(source.promptName);
+      const agent = format(source.agentName);
+      return [
+        `${prompt}.prompt.md`,
+        `${prompt}.md`,
+        `${prompt}.toml`,
+        `${agent}.agent.md`,
+        `${agent}.md`,
+        `${agent}.toml`,
+      ];
+    })
+  );
 }
 
 function protectedOutputPaths(

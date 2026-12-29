@@ -235,7 +235,7 @@ const SCOPE_KEYS = [
   "name",
   "change",
   "artifact",
-  "yolo",
+  "loop",
 ] as const;
 /** A workflow's scope in words: "plan orders", "feature FEAT-061". */
 function scopeLabel(workflow: Workflow): string {
@@ -314,9 +314,9 @@ function scope(
   } else if (text("plan")) {
     kind = "plan";
     value = artifact(text("plan")!);
-  } else if (text("yolo")) {
-    kind = "yolo";
-    value = text("yolo")!;
+  } else if (text("loop")) {
+    kind = "loop";
+    value = text("loop")!;
   } else if (text("artifact")) {
     kind = payload.role;
     value = artifact(text("artifact")!);
@@ -329,7 +329,7 @@ function scope(
   } else
     throw new ControlError(
       "scope-required",
-      `Resolve work before ${payload.event}: supply --feature or --payload plan=path, scope=key, artifact=path, name=fix-name, change=change-name, or yolo=run-id.`,
+      `Resolve work before ${payload.event}: supply --feature or --payload plan=path, scope=key, artifact=path, name=fix-name, change=change-name, or loop=run-id.`,
       2
     );
   return { kind, scope: value, key: `${kind}:${value.normalize("NFC")}` };

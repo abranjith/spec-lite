@@ -157,7 +157,7 @@ export const INTERPOLATION_VARS: readonly VarDefinition[] = [
   V(
     "workflow.id",
     "workflow",
-    "ID of the saved workflow (one per feature, plan, fix, change, review or YOLO run). Tracked runs only.",
+    "ID of the saved workflow (one per feature, plan, fix, change, review or loop run). Tracked runs only.",
     "w-1234",
     (c) => (c.payload.workflow as { id?: string })?.id
   ),

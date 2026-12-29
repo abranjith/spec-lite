@@ -22,13 +22,13 @@ function collectOptionValue(value: string, previous: string[]): string[] {
 program
   .name("spec-lite")
   .description(
-    "Install structured AI sub-agent prompts into your workspace for any AI coding assistant"
+    "Install structured AI agents and skills into your workspace for any AI coding assistant"
   )
   .version(pkg.version);
 
 program
   .command("init")
-  .description("Initialize spec-lite sub-agent prompts in your workspace")
+  .description("Initialize spec-lite agents and skills in your workspace")
   .option(
     "--ai <provider>",
     "AI provider(s) to configure for; repeat flag or use comma-separated values (copilot, claude-code, codex, pi, generic)",
@@ -86,7 +86,9 @@ program
 
 program
   .command("list")
-  .description("List all available spec-lite sub-agents and their purpose")
+  .description(
+    "List all available spec-lite agents and skills and their purpose"
+  )
   .action(listCommand);
 
 program

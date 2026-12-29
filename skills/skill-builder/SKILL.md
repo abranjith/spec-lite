@@ -48,7 +48,7 @@ requested workflow. See the [shared artifact rules](../../references/orchestrato
 | `.spec-lite/memory.md` | Read it at the start of each run when present and apply relevant standing rules. Route requested additions or changes to `spec-memorize`. |
 | `.spec-lite/TODO.md` | Read relevant categories when backlog context matters. Use `spec-todo` for in-scope backlog additions so they are categorized and deduplicated. Treat backlog entries as deferred work. |
 | `.spec-lite/plan.md` or `.spec-lite/plan_<name>.md` | Read the relevant plan section. Use a plan explicitly named by the user or linked by the feature. Ask which applies if several plans are still plausible. Use the Planner for scope or feature-list changes, Feature for the `Spec File` link, and Implement for `Status`. |
-| `.spec-lite/features/FEAT-###-<name>/spec.md` | Resolve the feature by its existing ID or explicit spec path. Use Feature or Feature Planner for spec content and Implement for `State Tracking`. Preserve existing IDs and links. |
+| `.spec-lite/features/FEAT-###-<name>/spec.md` | Resolve the feature by its existing ID or explicit spec path. Use Feature or Plan Feature for spec content and Implement for `State Tracking`. Preserve existing IDs and links. |
 
 For each required artifact, tell the skill what to do if it is missing. Skip
 absent optional inputs. For required inputs, identify the missing file or the

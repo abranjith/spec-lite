@@ -37,7 +37,7 @@ export type BuiltinHandler = (ctx: BuiltinContext) => Promise<BuiltinOutcome>;
 /**
  * Changeset capture needs somewhere to write: a feature directory, or for a
  * change or a fix without a feature, its file under
- * .spec-lite/reviews/changeset/. Plan, Review and YOLO runs name none, so a
+ * .spec-lite/reviews/changeset/. Plan, Review and loop runs name none, so a
  * missing location is a graceful no-op, not a failure: returning undefined
  * here, rather than throwing, keeps those runs from surfacing a spurious hook
  * failure on every call.

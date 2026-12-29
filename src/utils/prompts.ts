@@ -132,7 +132,7 @@ export const PROMPT_NAMES: Record<string, PromptNameEntry> = {
     agentName: "data_model_builder",
     promptOnly: false,
   },
-  yolo: { promptName: "yolo", agentName: "yolo", promptOnly: false },
+  loop: { promptName: "loop", agentName: "loop", promptOnly: false },
   tool_help: {
     promptName: "tool_help",
     agentName: "tool_helper",
@@ -184,6 +184,10 @@ export function isPromptOnly(internalName: string): boolean {
   return entry?.promptOnly ?? false;
 }
 
+/** Pipeline summary written into every provider's root instructions. */
+export const TYPICAL_FLOW =
+  "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → integration tests → review → document. Memory supplies standing instructions across every role.";
+
 // ---------------------------------------------------------------------------
 // Prompt catalog (metadata for display)
 // ---------------------------------------------------------------------------
@@ -194,7 +198,7 @@ export const PROMPT_CATALOG: Record<
   { title: string; description: string; output?: string }
 > = {
   help: {
-    title: "Spec Help",
+    title: "Help",
     description:
       "Lists available agents, skills, and their purpose, inputs, and outputs",
     output: "(interactive guide)",
@@ -217,7 +221,7 @@ export const PROMPT_CATALOG: Record<
     output: ".spec-lite/ux_design.md or .spec-lite/ux_design_<name>.md",
   },
   plan: {
-    title: "Planner",
+    title: "Plan",
     description: "Creates a detailed technical blueprint from requirements",
     output: ".spec-lite/plan.md or .spec-lite/plan_<name>.md",
   },
@@ -236,39 +240,41 @@ export const PROMPT_CATALOG: Record<
   feature: {
     title: "Feature",
     description: "Breaks one feature into granular, verifiable vertical slices",
-    output: ".spec-lite/features/feature_<name>.md",
+    output: ".spec-lite/features/FEAT-###-<name>/spec.md",
   },
   plan_feature: {
-    title: "Feature Planner",
+    title: "Plan Feature",
     description:
       "Clarifies requirements and produces a single self-contained feature spec with tasks — skips the full plan",
-    output: ".spec-lite/features/feature_<name>.md",
+    output: ".spec-lite/features/FEAT-###-<name>/spec.md",
   },
   implement: {
     title: "Implement",
-    description: "Picks up a feature spec and executes its tasks with code",
-    output: "Working code + updated feature spec",
+    description:
+      "Executes a feature spec, a plan, or review findings with code and unit tests, or makes a small change without a spec (Change Mode)",
+    output:
+      "Working code + updated feature spec, or .spec-lite/reviews/chg_<name>.md",
   },
   review: {
     title: "Review",
     description:
-      "Audits correctness, security, performance, testing gaps, and dependency vulnerabilities using GitHub Advisories, with remediation guidance",
+      "Audits correctness, security, performance, testing gaps, the web UI in a browser, and dependency vulnerabilities using GitHub Advisories, with remediation guidance",
     output: ".spec-lite/reviews/review_<scope>.md",
   },
   write_integration_tests: {
-    title: "Integration Tests",
+    title: "Write Integration Tests",
     description:
       "Writes traceable integration test scenarios from feature specs",
     output: "tests/",
   },
   test_ui: {
-    title: "UI Tests",
+    title: "Test UI",
     description:
       "Checks a web UI in a real browser like a user would, and writes the few E2E tests worth keeping",
     output: ".spec-lite/reviews/ui_check_<scope>.md or E2E tests",
   },
   write_unit_tests: {
-    title: "Unit Tests",
+    title: "Write Unit Tests",
     description:
       "Generates comprehensive unit tests with edge-case coverage and smart coverage exclusions",
     output: ".spec-lite/features/unit_tests_<name>.md",
@@ -279,7 +285,7 @@ export const PROMPT_CATALOG: Record<
     output: "Project infrastructure files",
   },
   fix: {
-    title: "Fix & Refactor",
+    title: "Fix",
     description: "Debugs issues or restructures code safely",
     output: "Targeted fixes with verification",
   },
@@ -296,24 +302,24 @@ export const PROMPT_CATALOG: Record<
     output: "Configured documentation directory + README.md",
   },
   document_feature: {
-    title: "Feature Documentation",
+    title: "Document Feature",
     description:
       "Writes or updates documentation for exactly one implemented feature",
     output: "<docs>/features/<feature>.md",
   },
   document_design: {
-    title: "Design Documentation",
+    title: "Document Design",
     description:
       "Documents the current system architecture with verified Mermaid diagrams",
     output: "<docs>/architecture.md",
   },
   document_usage: {
-    title: "Usage Documentation",
+    title: "Document Usage",
     description: "Writes verified quickstart and end-user usage guidance",
     output: "<docs>/quickstart.md + <docs>/usage.md",
   },
   document_readme: {
-    title: "README Documentation",
+    title: "Document README",
     description:
       "Writes the top-level README and indexes the configured documentation directory",
     output: "README.md",
@@ -325,16 +331,16 @@ export const PROMPT_CATALOG: Record<
     output: ".spec-lite/architect_<name>.md",
   },
   build_data_model: {
-    title: "Data Modeller",
+    title: "Build Data Model",
     description:
       "Designs optimized relational data models with tables, relationships, indexes, and constraints",
     output: ".spec-lite/data_model.md",
   },
-  yolo: {
-    title: "YOLO",
+  loop: {
+    title: "Spec Loop",
     description:
-      "Autonomous end-to-end pipeline: plans → features → implement → reviews → integration tests → docs. WARNING: consumes many requests.",
-    output: "Working app + .spec-lite/yolo_state.md",
+      "Takes a confirmed goal through planning, implementation, testing, review, fixes, and documentation, with state you can pause and resume. WARNING: consumes many requests.",
+    output: "Working app + .spec-lite/loop_state.md",
   },
   tool_help: {
     title: "Tool Helper",

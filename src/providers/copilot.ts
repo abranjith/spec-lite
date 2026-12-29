@@ -7,6 +7,7 @@ import {
   getPromptOutputName,
   hasPromptName,
   isPromptOnly,
+  TYPICAL_FLOW,
 } from "../utils/prompts.js";
 import {
   hasSpecPrefix,
@@ -303,11 +304,11 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
       prompt: "Implement the data layer from this model.",
     },
   ],
-  yolo: [
+  loop: [
     {
-      label: "Resume YOLO",
-      agent: "spec-yolo",
-      prompt: "Resume the autonomous pipeline from its saved state.",
+      label: "Resume the Loop",
+      agent: "spec-loop",
+      prompt: "Resume the loop from its saved state.",
     },
     {
       label: "Check Pipeline Status",
@@ -323,6 +324,7 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
     },
   ],
   hook_help: [],
+  skill_builder: [],
   todo: [],
 };
 
@@ -572,7 +574,7 @@ export function generateSpecLiteBlock(
     "",
     "The following specialist agents and skills are available:",
     "",
-    "Typical flow: brainstorm → UX design (optional) → plan → feature → implement → review → document. Memory supplies standing instructions across every role.",
+    TYPICAL_FLOW,
     "",
     "**Agent files** (`.github/agents/`) — select from the agents dropdown in Copilot Chat:",
     "",
@@ -616,7 +618,7 @@ export function generateSpecLiteBlock(
       "",
       "- `/spec-plan-critic .spec-lite/plan.md`",
       "- `/spec-plan-critic .spec-lite/plan_<name>.md .spec-lite/brainstorm.md`",
-      "- `/spec-plan-critic .spec-lite/plan_<name>.md .spec-lite/features/feature_<name>.md`"
+      "- `/spec-plan-critic .spec-lite/plan_<name>.md .spec-lite/features/FEAT-###-<name>/spec.md`"
     );
   }
 

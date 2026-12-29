@@ -348,7 +348,7 @@ export function canonicalPlanPath(plan: string, cwd?: string): string {
 export const identifiesWork = (payload: HookPayload): boolean =>
   !!(
     text(payload.change) ||
-    text(payload.yolo) ||
+    text(payload.loop) ||
     text(payload.plan) ||
     text(payload.name) ||
     payload.feature?.id
@@ -357,7 +357,7 @@ export const identifiesWork = (payload: HookPayload): boolean =>
 /**
  * The unit of work an invocation names. Branches and directories derive only
  * from stable identifiers — a feature directory, a plan file, a review report
- * scope, a recorded YOLO run ID — or from the name a Fix or a change passes.
+ * scope, a recorded loop run ID — or from the name a Fix or a change passes.
  */
 export function workItem(payload: HookPayload): WorkItem {
   const change = text(payload.change);
@@ -373,8 +373,8 @@ export function workItem(payload: HookPayload): WorkItem {
       );
     return scoped("change", change);
   }
-  const yolo = text(payload.yolo);
-  if (yolo) return scoped("yolo", yolo);
+  const loop = text(payload.loop);
+  if (loop) return scoped("loop", loop);
   const plan = text(payload.plan);
   if (plan) {
     const file = canonicalPlanPath(plan, payload.cwd);
@@ -416,7 +416,7 @@ export function workItem(payload: HookPayload): WorkItem {
     };
   }
   throw new Error(
-    "Identify the work with --feature, --payload name=…, --payload change=…, --payload plan=…, or --payload yolo=…."
+    "Identify the work with --feature, --payload name=…, --payload change=…, --payload plan=…, or --payload loop=…."
   );
 }
 
@@ -485,7 +485,7 @@ const planFiles = async (root: string): Promise<string[]> =>
     .sort()
     .map((file) => `.spec-lite/${file}`);
 
-/** A feature belongs to its own workflow, or to a plan/YOLO workflow whose plans list it. */
+/** A feature belongs to its own workflow, or to a plan or loop workflow whose plans list it. */
 async function activeOwners(
   repo: Repository,
   feature: string
@@ -495,7 +495,7 @@ async function activeOwners(
     if (!isActive(state, repo)) continue;
     if (state.kind === "feature" && state.feature === feature)
       owners.push(state);
-    if (state.kind === "plan" || state.kind === "yolo") {
+    if (state.kind === "plan" || state.kind === "loop") {
       const plans =
         state.kind === "plan" && state.plan
           ? [state.plan]
@@ -514,9 +514,9 @@ function incompatibility(
   feature: string | undefined
 ): string | undefined {
   if (work?.identity === state.identity) return undefined;
-  if (work && (work.kind === "plan" || work.kind === "yolo"))
+  if (work && (work.kind === "plan" || work.kind === "loop"))
     return `this worktree belongs to ${state.identity}, not ${work.identity}`;
-  if (state.kind === "plan" || state.kind === "yolo") return undefined;
+  if (state.kind === "plan" || state.kind === "loop") return undefined;
   if (feature && state.feature !== feature)
     return `this worktree belongs to ${state.identity}, not ${feature}`;
   return undefined;
@@ -736,9 +736,9 @@ async function inputPaths(
     payload.feature?.id ? [payload.feature.id] : []
   );
   const plans =
-    work.kind === "plan" ? [work.plan!] : work.kind === "yolo" ? allPlans : [];
-  if (work.kind === "yolo")
-    for (const file of ["yolo_state.md", "brainstorm.md"])
+    work.kind === "plan" ? [work.plan!] : work.kind === "loop" ? allPlans : [];
+  if (work.kind === "loop")
+    for (const file of ["loop_state.md", "brainstorm.md"])
       items.add(`.spec-lite/${file}`);
   for (const plan of plans) items.add(plan);
   for (const id of await featuresIn(source, plans)) features.add(id);
@@ -985,7 +985,7 @@ export async function prepareWorktree(
     await git(ctx.root, ["rev-parse", "--show-toplevel"])
   );
   const feature = ctx.payload.feature?.id;
-  const container = !!(text(ctx.payload.plan) || text(ctx.payload.yolo));
+  const container = !!(text(ctx.payload.plan) || text(ctx.payload.loop));
 
   // A feature's open workflow wins wherever this runs from, so work stopped
   // mid-feature resumes in its own worktree even from another workflow's.

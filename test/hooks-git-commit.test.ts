@@ -420,9 +420,9 @@ describe("temporary hook suppression", () => {
     }
   );
 
-  it("runs the Git workflow in YOLO like anywhere else", async () => {
+  it("runs the Git workflow in a loop run like anywhere else", async () => {
     await configure([prepareHook()]);
-    const report = await prepare({ mode: "yolo" });
+    const report = await prepare({ mode: "loop" });
     expect(
       report.results.find((result) => result.name === "prepare-worktree")
         ?.status

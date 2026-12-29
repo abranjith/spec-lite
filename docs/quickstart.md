@@ -50,7 +50,7 @@ spec-lite init --ai claude-code,codex,pi
 Select the role in your harness and send it a short prompt. For a new project:
 
 ```text
-Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Test UI (web UI) → Document
+Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Write Integration Tests → Test UI (web UI) → Review → Document
 ```
 
 | Step | Select | Say something like |
@@ -68,13 +68,13 @@ Shorter paths are usually enough:
 | Clear idea for a new project | Plan → Feature → Implement → Review |
 | New UI, API, CLI, or SDK where usability matters | UX Design → Plan → Feature → Implement → Review |
 | Something that works but is awkward to use | UX Design (Critique) → Implement → Review |
-| One focused enhancement | Feature Planner → Implement → Review → Document Update |
+| One focused enhancement | Plan Feature → Implement → Review → Document (update) |
 | Small change to existing behavior | Implement (Change Mode) → Review |
 | Existing defect or refactor | Fix → Review |
 | A web page to check like a user would | Test UI → Fix |
 | Architecture decision | Architect, then Plan or DevOps |
 | Existing plan needs a challenge | Plan Critic → revise or continue |
-| Well-scoped autonomous build | YOLO |
+| Well-scoped goal to build without supervision | Spec Loop |
 
 See [Agents and skills](features/agents-and-skills.md) for the full catalog, how
 to select a role in each harness, and example prompts for every role.

@@ -531,7 +531,7 @@ commands are in the [CLI reference](../usage.md#action-and-decision-management).
 ## Under the hood
 
 - **Where state lives.** Questions, answers, feedback, actions, and run records live in `<git-common-dir>/spec-lite/`, usually `.git/spec-lite/`. Directories are `0700` and files `0600` where the platform supports it. They are never committed or packaged; automatic commits refuse copied runtime records.
-- **IDs.** `w-` workflow (one per feature, plan, fix, review, or YOLO run), `x-` role run, `e-` event, `d-` question, `a-` action, `c-` chain. Generations count recoveries, so a stale command is rejected.
+- **IDs.** `w-` workflow (one per feature, plan, fix, review, or loop run), `x-` role run, `e-` event, `d-` question, `a-` action, `c-` chain. Generations count recoveries, so a stale command is rejected.
 - **Starting an action.** Choosing a spec-lite role starts it with `spec-lite hook run <role>.pre --tracked --action <a-id>`. Continue, stop, and outside targets start with `spec-lite action start`. An action has at most one owner, and starting one twice doesn't duplicate the work.
 - **Resumed runs.** `execution recover --mode resume` hands the run's IDs to a new session, but doesn't stop the old one, so stop the old session first.
 - **Cleanup.** A workflow whose records are all finished and untouched for 30 days is pruned, at most once a day, when a role starts or `next` lists state. Paused, blocked, interrupted, or running work is kept. Temporary files expire after a day.
