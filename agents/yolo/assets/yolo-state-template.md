@@ -47,6 +47,11 @@ Reconcile these references with `spec-lite next` before resuming. They describe 
 | 5 | Integration Tests | yes |
 | 6 | Documentation | yes |
 
+## UI Validation
+
+**Browser tool**: {{name, "none — UI will not be checked", or "N/A — no web UI"}}
+**May add an E2E framework**: yes | no | N/A
+
 ## UX Design
 
 **Answers**: {{taste and usage answers, or "designer's choice"}}

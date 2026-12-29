@@ -48,7 +48,7 @@ YOLO may execute only the confirmed goal and optional phases. Autonomy does not 
 | Data model | [Build Data Model](../../skills/build-data-model/SKILL.md) |
 | Feature specs | [Feature](../../skills/feature/SKILL.md) |
 | Implementation/remediation | [Implement](../../skills/implement/SKILL.md) |
-| Validation | [Review](../../skills/review/SKILL.md), [Integration Tests](../../skills/write-integration-tests/SKILL.md) |
+| Validation | [Review](../../skills/review/SKILL.md), [Integration Tests](../../skills/write-integration-tests/SKILL.md), [Test UI](../../skills/test-ui/SKILL.md) |
 | Documentation | [Document](../../skills/document/SKILL.md) |
 
 ## State
@@ -75,12 +75,13 @@ Never rely on conversation history for resume. Read state, validate referenced f
 2. Present plan names, scope per plan, dependencies, ordering, rough feature count, and explicit exclusions. Ask only decisions that materially change architecture or product behavior.
 3. Ask which optional phases to enable:
    - **UX Design** (offer it only when the goal has a UI, API, CLI, or SDK that people use directly). Ask its taste and usage questions now, so that the run does not stop for them later, and record the answers in state.
-   - **Review** (correctness/testing/security/performance)
-   - **Integration Tests**
+   - **Review** (correctness/testing/security/performance, and the UI in a browser)
+   - **Integration Tests** (including the few E2E browser tests for the plan's key journeys, when there is a web UI)
    - **Documentation**
    Default unclear responses to all enabled, but record the explicit result.
-4. Show the request-cost warning and wait for explicit confirmation.
-5. Initialize state from the template, including every proposed plan and optional phase. Set its Run ID once, as `yolo-<YYYYMMDD>-<2–4 word goal slug>`, and never change it.
+4. For a web UI, say whether this session has a browser tool. If it has none, say that the UI will not be checked, and suggest `spec-lite browser setup` before the run starts. Never install it yourself. Ask now whether a new E2E framework may be added if the project has none, and record the answer.
+5. Show the request-cost warning and wait for explicit confirmation.
+6. Initialize state from the template, including every proposed plan and optional phase. Set its Run ID once, as `yolo-<YYYYMMDD>-<2–4 word goal slug>`, and never change it.
 
 ### Phase 1 — Plan Loop
 
@@ -123,7 +124,7 @@ Record Medium/Low findings under Unresolved Findings; do not auto-implement them
 
 ### Phase 5 — Integration Tests (Optional)
 
-If enabled, delegate all completed feature specs for the active plan to Integration Tests, write executable tests in the project convention, run them, fix failures within confirmed scope, and record results. Otherwise mark N/A.
+If enabled, delegate all completed feature specs for the active plan to Integration Tests, write executable tests in the project convention, run them, fix failures within confirmed scope, and record results. If the plan has **Key Journeys** and their E2E tests are missing, delegate those journeys to Test UI Automate mode. The confirmed plan approves that list; adding a new framework needs the answer recorded in Phase 0. Otherwise mark N/A.
 
 ### Phase 6 — Documentation (Optional, After All Plans)
 
@@ -131,7 +132,7 @@ If enabled, delegate **Document full** once after implementation/validation acro
 
 ### Complete
 
-Mark Overall Complete only when every enabled cell is complete/N/A and no Critical/High review finding remains. Report per-plan/feature outcomes, test results, review verdicts, unresolved Medium/Low findings, documentation status, and exact artifact paths.
+Mark Overall Complete only when every enabled cell is complete/N/A and no Critical/High review finding remains. Report per-plan/feature outcomes, test results, review verdicts, whether the UI was checked in a browser, unresolved Medium/Low findings, documentation status, and exact artifact paths.
 
 ## Stuck Protocol
 

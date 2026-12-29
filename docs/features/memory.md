@@ -47,6 +47,7 @@ Remember that all timestamps are UTC and all API errors use the shared error env
 ├── ux_design.md               UX design record, when used; ux_design_<name>.md if named
 ├── DESIGN.md                  Visual identity for a UI, when used
 ├── ux/                        Local design previews
+├── ui-checks/                 Local screenshots from UI checks; ignored by Git
 ├── data_model.md              Relational model, when used
 ├── TODO.md                    Deferred enhancement backlog
 ├── yolo_state.md              Resumable autonomous-run state

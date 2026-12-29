@@ -145,6 +145,11 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
       prompt: "Write integration tests for this implementation.",
     },
     {
+      label: "Check the UI",
+      agent: "spec-ui-tester",
+      prompt: "Check the screens this implementation changed in a browser.",
+    },
+    {
       label: "Update Documentation",
       agent: "spec-documenter",
       prompt: "Update documentation for the implemented feature.",
@@ -184,6 +189,18 @@ export const AGENT_HANDOFFS: Record<string, Handoff[]> = {
       label: "Update Documentation",
       agent: "spec-documenter",
       prompt: "Update documentation with verified integration behavior.",
+    },
+  ],
+  test_ui: [
+    {
+      label: "Fix Findings",
+      agent: "spec-fixer",
+      prompt: "Fix the actionable problems found in this UI check.",
+    },
+    {
+      label: "Critique the Design",
+      agent: "spec-ux-designer",
+      prompt: "Critique the design of the screens covered by this UI check.",
     },
   ],
   fix: [

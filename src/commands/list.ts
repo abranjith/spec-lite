@@ -78,7 +78,7 @@ export async function listCommand(): Promise<void> {
   console.log(chalk.bold("  Recommended Pipeline:\n"));
   console.log(
     chalk.dim(
-      "  Brainstorm → Planner → Feature (×N) → Implement → Review → Integration Tests → Document"
+      "  Brainstorm → Planner → Feature (×N) → Implement → Review → Integration Tests → Test UI (web UI) → Document"
     )
   );
   console.log(

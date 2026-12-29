@@ -113,6 +113,7 @@ Once requirements are confirmed:
   - If `.spec-lite/data_model.md` exists, reference it as the authoritative schema — extract relevant tables and only add feature-specific extensions with justification.
   - If it does not exist, design the concrete entities, attributes, types, constraints, indexes, and relationships for this feature.
 - **Follow the UX design record** when one covers this feature: name it in the spec's `UX Design` field, cite the `UX-###` decisions in the tasks that deliver them, and carry each decision's check into that task's **Verify** line. If the feature adds a significant new surface and no record exists, suggest **UX Design** first; continue without it if the user prefers.
+- **For a web UI**, name in the final UI task's **Verify** line the journey to click through in the browser. Do not add an E2E browser test unless the feature is a journey the product must never fail at and the user agrees; unit and integration tests cover the rest.
 - **Identify all files** that need to be created or modified.
 - **Map out the vertical slices** — end-to-end behaviors that can be implemented and tested independently.
 - **Make and document technical decisions** specific to this work — patterns, libraries, approaches that go beyond what memory establishes. These go in the spec's Technical Context section.

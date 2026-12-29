@@ -27,6 +27,7 @@ flowchart LR
   F --> I
   I --> U[Unit Tests]
   I --> IT[Integration Tests]
+  I --> UI[Test UI: browser check + few E2E tests]
   I --> R[Review: code + security + performance]
   R -->|defects| X[Fix]
   X --> R
@@ -55,6 +56,9 @@ flowchart LR
 | `.spec-lite/ux_design*.md`, `.spec-lite/ux/<name>/` | UX Design | Plan, Plan Feature, Feature, Implement and Review treat the record as authoritative for the surface it covers; plans and specs name the record they follow |
 | `DESIGN.md` in the project root, otherwise `.spec-lite/DESIGN.md` | UX Design; a root file only with the user's approval | Implement takes visual values from its tokens |
 | `.spec-lite/reviews/ux_critique_<scope>.md` | UX Design (Critique) | Findings about usability; changes no design or code |
+| `.spec-lite/reviews/ui_check_<scope>.md` | Test UI (Check, run directly) | Problems seen in the browser; changes no code. Inside Implement, Fix, or Review the result goes in that role's report |
+| `.spec-lite/ui-checks/` | Test UI and roles running a UI check | Local screenshots; the folder ignores itself in Git |
+| Plan **Key Journeys** | Plan | The only journeys that may have an E2E browser test |
 | `.spec-lite/data_model.md` | Build Data Model | Feature/Implement/Review treat it as authoritative schema |
 | `.spec-lite/feature-summary.md` | Implement (all modes) and Fix | AI-facing current behavior; headings retain `FEAT-###` |
 | `.spec-lite/reviews/review_<scope>.md` | Review; Fix/Implement may add resolution notes | Review recommends; Fix/Implement remediate |
@@ -103,7 +107,14 @@ Review accepts exactly one deterministic scope:
 - `review fix <issue>`: `.spec-lite/reviews/changeset/fix_<issue>.json`, judged against `.spec-lite/reviews/fix_<issue>.md`; reject an absent or empty changeset, pointing a feature-targeted fix to `review feature`.
 - `review dependencies [paths/globs]`: named/matched manifests/lockfiles and their graphs, or all project manifests/lockfiles under the workspace root when paths are omitted; reject unmatched explicit paths.
 
-Consolidated reviews cover code correctness/testing, security, performance, and dependency vulnerabilities by default. Explicit vulnerability requests to Review or a reviewer subagent use the same dependency procedure; without another scope, resolve `review dependencies`. A user-requested vulnerability-only focus may omit unrelated dimensions, recorded in the report. Owning manifests/lockfiles are declared dependency evidence even when excluded from source review. Use live GitHub Advisories by default unless explicitly overridden; report coverage gaps and qualified verdicts rather than claiming clean results. Every run uses `REV-###` and writes `.spec-lite/reviews/review_<scope>.md` with Critical/High/Medium/Low severity, one verdict, and practical remediation/validation guidance.
+Consolidated reviews cover code correctness/testing, security, performance, and dependency vulnerabilities by default, plus the UI in a real browser when the scope includes a web UI. Explicit vulnerability requests to Review or a reviewer subagent use the same dependency procedure; without another scope, resolve `review dependencies`. A user-requested vulnerability-only focus may omit unrelated dimensions, recorded in the report. Owning manifests/lockfiles are declared dependency evidence even when excluded from source review. Use live GitHub Advisories by default unless explicitly overridden; report coverage gaps and qualified verdicts rather than claiming clean results. Every run uses `REV-###` and writes `.spec-lite/reviews/review_<scope>.md` with Critical/High/Medium/Low severity, one verdict, and practical remediation/validation guidance.
+
+## UI Validation Protocol
+
+- **UI check**: Implement and Fix check the web screens they changed at quick depth, and Review at full depth. [Test UI](../skills/test-ui/SKILL.md) owns the steps, the browser tools, and what counts as a finding.
+- **E2E tests**: few, and only for the plan's key journeys. Unit and integration tests cover everything else, so a small E2E suite never means less coverage.
+- **Tools**: roles use a browser tool the session already has, the Playwright CLI first. No role installs one, adds an MCP server, or changes harness settings. `spec-lite browser setup` does that for the user, after asking.
+- **Honesty**: a UI that was not opened in a browser is reported as **not checked**, with the reason.
 
 ## Documentation Protocol
 
@@ -249,12 +260,14 @@ Do not expand the current scope. Append out-of-scope improvements to `.spec-lite
 ├── reviews/
 │   ├── plan_critique_<scope>.md
 │   ├── ux_critique_<scope>.md
+│   ├── ui_check_<scope>.md
 │   ├── review_<scope>.md
 │   ├── fix_<issue>.md
 │   ├── chg_<name>.md
 │   └── changeset/
 │       ├── chg_<name>.json
 │       └── fix_<issue>.json
+├── ui-checks/            (local screenshots, ignored by Git)
 ├── devops/
 └── stacks/
 ```

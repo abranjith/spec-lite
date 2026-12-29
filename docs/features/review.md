@@ -66,6 +66,14 @@ tools, unresolved versions, unavailable advisories, and partial coverage are
 reported as limitations rather than clean results. No package manifests means
 the dependency check is Not applicable, with an explanation.
 
+## Web UI
+
+When the scope includes a web UI, Review also opens it in a real browser, uses it like a
+person would, and reports functional, visual, UX, and accessibility problems under a
+**UI** dimension. Other reviews don't have this section. If no browser tool is available,
+the report and verdict say that the UI was not checked. See
+[UI checks and E2E tests](ui-checks.md).
+
 ## Where the scope comes from
 
 Feature and plan review use each feature's hook-captured

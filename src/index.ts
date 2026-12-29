@@ -6,6 +6,7 @@ import { installCommand } from "./commands/install.js";
 import { exportCommand } from "./commands/export.js";
 import { registerHookCommand } from "./commands/hook.js";
 import { registerWorktreeCommand } from "./commands/worktree.js";
+import { registerBrowserCommand } from "./commands/browser.js";
 import { registerControlCommands } from "./commands/control.js";
 import { createRequire } from "module";
 
@@ -104,5 +105,6 @@ program
 registerHookCommand(program);
 registerControlCommands(program);
 registerWorktreeCommand(program);
+registerBrowserCommand(program);
 
 program.parse();

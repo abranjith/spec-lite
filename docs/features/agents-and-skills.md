@@ -32,6 +32,7 @@ Use only the roles a task needs — nothing here is a required checklist.
 | `fix` | `spec-fix` | Methodical debugger who proves root cause and guards against regression. |
 | `write-unit-tests` | `spec-write-unit-tests` | Unit-test specialist who targets behavior, boundaries, errors, and exclusions. |
 | `write-integration-tests` | `spec-write-integration-tests` | Integration-test specialist who verifies component seams and external boundaries. |
+| `test-ui` | `spec-test-ui` | Observant tester who uses a web UI like a customer would, and keeps E2E tests few and reliable. |
 | `document` | `spec-document` | Documentation coordinator for full, targeted, and surgical updates. |
 | `document-design` | `spec-document-design` | Architecture writer who documents the implemented design with verified diagrams. |
 | `document-feature` | `spec-document-feature` | Feature writer who explains one implemented capability and its behavior. |
@@ -103,6 +104,8 @@ like these.
 | `spec-fix` | "The second browser does not receive list updates. Diagnose the root cause, fix it, and add a regression test." |
 | `spec-write-unit-tests` | "Add unit tests for the invitation service, including expired, duplicate, and malformed tokens." |
 | `spec-write-integration-tests` | "Test the invitation flow across the API, database, email adapter, and acceptance endpoint." |
+| `spec-test-ui` | "Check the invitation page in the browser, on phone and desktop." |
+| `spec-test-ui` | "Add an E2E test for creating a list and sharing it." |
 | `spec-document` | "Update all configured documentation to match the implemented MVP." |
 | `spec-document-design` | "Document the current architecture and real-time update flow." |
 | `spec-document-feature` | "Document the implemented shared-list invitation feature." |
@@ -170,6 +173,8 @@ standard. Tests cover the happy path, edge cases, and error scenarios of every
 changed behavior. They use fake clocks instead of real waits, stay safe to run in
 parallel, and give anything that can hang a limit. A role turns parallel runs on
 only when it creates the test setup; otherwise it suggests the change.
+
+Browser tests are the exception to "more is better": see [UI checks and E2E tests](ui-checks.md).
 
 ## Stack baselines
 

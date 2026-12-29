@@ -103,7 +103,7 @@ Evaluate the plan across the following dimensions:
 | **Technical Risk** | Are there missing decisions, hidden integration points, migration hazards, or data-model gaps? |
 | **Product Quality** | Does the plan create a product that is coherent and useful, not just technically complete? |
 | **Adaptiveness** | Will the chosen boundaries, interfaces, and data model make future changes easier or harder? |
-| **Testability & Operability** | Can the plan be validated, monitored, and debugged without guesswork? |
+| **Testability & Operability** | Can the plan be validated, monitored, and debugged without guesswork? Are the key journeys few, and is everything else covered by cheaper tests? |
 
 ### 3. Classify Findings
 

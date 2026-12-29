@@ -21,6 +21,7 @@ Every command supports `-h, --help`; the root command also supports
 | [`next` / `decide`](#next-and-decide) | See what's waiting, and answer checkpoints |
 | [`action` / `decision` / `execution`](#action-and-decision-management) | Start, complete, and recover saved work; mostly run by agents |
 | [`worktree`](#worktree) | List and clean up worktrees made by the Git workflow hooks |
+| [`browser setup`](#browser-setup) | Install the browser tool UI checks use, after asking |
 
 ## init
 
@@ -409,3 +410,18 @@ Run `cleanup` from the main checkout, before `git pull`. It removes nothing
 unless the branch is merged into `targetBranch` (or `fromBranch`), or the PR
 provider reports that exact commit merged (squash merges). Exits `1` when it
 refuses or Git fails, `2` for invalid arguments.
+
+## browser setup
+
+```bash
+spec-lite browser setup
+```
+
+Helps you add the [Playwright CLI](https://playwright.dev/agent-cli/introduction),
+which [UI checks](features/ui-checks.md) use to open pages in a real browser.
+
+- If the CLI is installed, or the project has Playwright 1.59 or newer, it says so and stops.
+- Otherwise it shows the npm command and asks before running it. The default answer is No.
+- Without a terminal it only prints the command. There is no option to skip the question.
+
+Exits `1` when the install fails.

@@ -80,6 +80,11 @@ export const PROMPT_NAMES: Record<string, PromptNameEntry> = {
     agentName: "integration_tester",
     promptOnly: false,
   },
+  test_ui: {
+    promptName: "test_ui",
+    agentName: "ui_tester",
+    promptOnly: false,
+  },
   write_unit_tests: {
     promptName: "write_unit_tests",
     agentName: "unit_tester",
@@ -255,6 +260,12 @@ export const PROMPT_CATALOG: Record<
     description:
       "Writes traceable integration test scenarios from feature specs",
     output: "tests/",
+  },
+  test_ui: {
+    title: "UI Tests",
+    description:
+      "Checks a web UI in a real browser like a user would, and writes the few E2E tests worth keeping",
+    output: ".spec-lite/reviews/ui_check_<scope>.md or E2E tests",
   },
   write_unit_tests: {
     title: "Unit Tests",
@@ -496,6 +507,7 @@ const SKILL_ITEMS = new Set([
   "document_readme",
   "write_unit_tests",
   "write_integration_tests",
+  "test_ui",
   "fix",
   "build_data_model",
   "devops",

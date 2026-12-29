@@ -107,6 +107,14 @@ Fill in this template when producing your final output:
 
 {{Plan-specific testing requirements. If none beyond memory, write "No additions — see memory."}}
 
+### Key Journeys (web UI only)
+
+> The few journeys the product must never fail at. Only these may have an E2E browser test; everything else is covered by unit and integration tests, and by the UI check. Three to five is typical, and "None" is a valid answer.
+
+| Journey | Why it must never break | Delivered by |
+|---|---|---|
+| {{e.g., "Sign up, create a list, and see it after signing in again"}} | {{consequence for the user or the business}} | FEAT-{{number}} |
+
 ## 10. Logging Strategy (Plan-Specific)
 
 > Standing logging conventions are defined in `.spec-lite/memory.md` → Logging.

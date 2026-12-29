@@ -30,7 +30,7 @@
 ## Testing
 
 - Use Testing Library with Vitest/Jest and `userEvent`; assert accessible user behavior rather than component internals.
-- Use MSW or boundary fakes for network behavior and a real browser for critical end-to-end flows.
+- Use MSW or boundary fakes for network behavior and a few Playwright (or Cypress) end-to-end tests for the key journeys only.
 - Keep snapshots small/stable and test server/client/error/loading boundaries.
 - Keep test files parallel-safe; use the runner's fake timers instead of real delays, and give `userEvent.setup` its `advanceTimers` option.
 

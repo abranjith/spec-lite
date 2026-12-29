@@ -67,7 +67,7 @@ The first command installs the reusable roles for the harnesses you use; the sec
 Run the full flow for a new application, or just the part a task needs:
 
 ```text
-Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Document
+Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Test UI (web UI) → Document
 ```
 
 | Situation | Suggested workflow |
@@ -78,13 +78,14 @@ Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → 
 | One focused enhancement | Feature Planner → Implement → Review → Document Update |
 | Small change to existing behavior | Implement (Change Mode) → Review |
 | Existing defect or refactor | Fix → Review |
+| A web page to check like a user would | Test UI → Fix |
 | Architecture decision | Architect, then Plan or DevOps |
 | Existing plan needs a challenge | Plan Critic → revise or continue |
 | Well-scoped autonomous build | YOLO |
 
 **5 agents** — Brainstormer, Planner, Feature Planner, Architect, YOLO.
 
-**20 skills** — UX Design, Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper, Skill Builder.
+**21 skills** — UX Design, Feature, Implement, Review, Fix, Unit Tests, Integration Tests, Test UI, Document (+ Design, Feature, Usage, README writers), Memorize, Plan Critic, Data Model, DevOps, Todo, Tool Helper, Hook Helper, Skill Builder.
 
 Personas, harness-by-harness selection, and example prompts for every role: [Agents and skills](docs/features/agents-and-skills.md).
 
@@ -100,6 +101,7 @@ Personas, harness-by-harness selection, and example prompts for every role: [Age
 | [Git workflow hooks](docs/features/hooks-git-workflow.md) | A worktree, branch, commits, and pull request per piece of work |
 | [Gates and checkpoints](docs/features/hooks-gates-checkpoints.md) | Checks that block the run, and questions that pause it for you |
 | [Review](docs/features/review.md) | Deterministic scopes, findings, verdicts |
+| [UI checks and E2E tests](docs/features/ui-checks.md) | Checking pages in a real browser, setup, and the few E2E tests worth keeping |
 | [Documentation](docs/features/documentation.md) | Documentation settings, document set, and modes |
 | [Memory and project state](docs/features/memory.md) | Standing conventions and what to commit |
 

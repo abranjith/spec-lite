@@ -50,7 +50,7 @@ spec-lite init --ai claude-code,codex,pi
 Select the role in your harness and send it a short prompt. For a new project:
 
 ```text
-Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Document
+Brainstorm → UX Design (optional) → Plan → Feature × N → Implement → Review → Integration Tests → Test UI (web UI) → Document
 ```
 
 | Step | Select | Say something like |
@@ -71,6 +71,7 @@ Shorter paths are usually enough:
 | One focused enhancement | Feature Planner → Implement → Review → Document Update |
 | Small change to existing behavior | Implement (Change Mode) → Review |
 | Existing defect or refactor | Fix → Review |
+| A web page to check like a user would | Test UI → Fix |
 | Architecture decision | Architect, then Plan or DevOps |
 | Existing plan needs a challenge | Plan Critic → revise or continue |
 | Well-scoped autonomous build | YOLO |

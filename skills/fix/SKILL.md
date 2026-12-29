@@ -67,7 +67,7 @@ Fix is for defects: behavior that doesn't work as intended. If nothing is broken
 - Before edits, run `spec-lite hook run fix.pre --tracked --payload name="{{issue-name}}"` (see [Hooks](#hooks)), adding `--feature FEAT-{{ID}}` when the fix targets a tracked feature. The fix's changed files are then recorded in that feature's `changeset.json`; without `--feature`, they go to `.spec-lite/reviews/changeset/fix_{{issue-name}}.json`. If it prints `SPEC-LITE-WORKTREE <json>`, use its `path` as the workspace root for every later read, edit, test, and hook call.
 - Read the error output. Understand the *symptom* before looking for the *cause*.
 - Identify the failing assertion, exception, or unexpected behavior.
-- If possible, reproduce the issue locally.
+- If possible, reproduce the issue locally. For a problem seen in a web UI, reproduce it in the browser first, with the same steps the user took (see [UI Check](#ui-check)).
 
 ### 2. Diagnose (Root Cause Analysis)
 
@@ -87,6 +87,7 @@ Follow the signal, not the noise:
 - Do NOT fix symptoms (e.g., catching an exception to hide the bug).
 - Do NOT expand scope (fixing unrelated issues in the same PR).
 - Verify the fix by running the failing test / reproducing the original scenario.
+- If the fix changes a web UI, run the [UI Check](#ui-check) at quick depth: repeat the steps that showed the bug, then look at the rest of the screen.
 
 ### 4. Regression Test
 
@@ -157,6 +158,10 @@ After the fix report, regression tests, state, and documentation are complete, r
 ```{{language}}
 {{test code that would have caught this bug}}
 ```
+
+## UI
+
+{{Checked: steps repeated, widths, and result | Not checked: reason | Not applicable}}
 
 ## Impact Assessment
 
@@ -229,6 +234,15 @@ Coverage comes first; speed comes from how tests are built, never from writing f
 - While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
 - Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
 - Never delete, skip, or weaken a test to save time.
+
+## UI Check
+
+When this work changes something a person sees or clicks on the web, check it in a real browser before you call it done. Passing tests do not show that a page works or looks right.
+
+- Follow [Test UI](../test-ui/SKILL.md#check-mode) at the depth this role names. Skip the check when no web UI changed.
+- Use a browser tool this session already has: `playwright-cli` first, then any other. Never install one, add an MCP server, or change harness settings yourself. If there is none, record **UI: not checked** with the reason, suggest `spec-lite browser setup` once, and continue.
+- Complete the changed journey by clicking and typing, open the screenshots and look at them, and read the console errors and failed requests.
+- Never report a UI as checked from reading code, markup, or test results.
 
 ## Constraints
 

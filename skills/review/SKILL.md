@@ -2,8 +2,8 @@
 name: review
 description: >
   Reviews implemented files, features, or plans for correctness, security,
-  performance, testing quality, and vulnerable dependencies using GitHub
-  Advisories by default. Also handles explicit package vulnerability reviews,
+  performance, testing quality, UI problems seen in a real browser, and
+  vulnerable dependencies using GitHub Advisories by default. Also handles explicit package vulnerability reviews,
   producing one report with prioritized findings and practical remediation.
 metadata:
   author: spec-lite
@@ -64,7 +64,8 @@ Natural-language requests such as "review vulnerable packages" or "use the revie
 4. Read scoped source and adjacent tests/config only where necessary to understand behavior.
 5. If `.spec-lite/tools/` exists, follow [Project Tools](#project-tools).
 6. Run available static checks and tests that are safe and relevant. Record commands, results, and tool limitations.
-7. Inventory dependency evidence and run the always-run dependency vulnerability review. Use live advisories, not recalled vulnerability/version information.
+7. If the scope includes a web UI, run the [UI Check](#ui-check) at full depth. For a plan, cover its **Key Journeys** first.
+8. Inventory dependency evidence and run the always-run dependency vulnerability review. Use live advisories, not recalled vulnerability/version information.
 
 ### 2. Review Every Dimension
 
@@ -75,6 +76,7 @@ Consolidated reviews cover every dimension below. For an explicitly requested vu
 | **Code** | Spec correctness, conformance to the UX design record when the spec or plan names one, edge cases, concurrency, error handling, architecture boundaries, readability, idioms, maintainability, meaningful test coverage, and tests that avoid real waits, shared state, and missing limits |
 | **Security** | Quick threat model, authentication/authorization, trust boundaries, input handling, data protection, infrastructure risk, plus the always-run SQLi/XSS/CSRF, secrets, and dependency vulnerability checks |
 | **Performance** | Critical path, expected scale, algorithmic cost, I/O, database access, memory, concurrency, caching, and frontend cost where applicable |
+| **UI** (only when the scope includes a web UI) | Problems found by using it in a browser: functional, visual, UX, and accessibility |
 
 For consolidated reviews, use [security checks](references/security-checks.md) and [performance checks](references/performance-checks.md). Apply only stack-relevant checks, but never skip their explicitly always-run scans unless the user directs a skip or vulnerability-only focus. Label security review limits and distinguish measured performance from estimates.
 
@@ -86,13 +88,15 @@ Follow the dependency vulnerability procedure below for every review. The defaul
 
 Use one global sequence (`REV-001`, `REV-002`, ...), ordered Critical → High → Medium → Low. Every finding has exactly these fields:
 
-- **Dimension**: Code, Security, or Performance
+- **Dimension**: Code, Security, Performance, or UI
 - **Location**: repository-relative path and line/range when available
 - **Description**: the concrete defect or risk and supporting evidence
 - **Impact**: user, security, reliability, maintainability, or performance consequence
 - **Recommendation**: a specific remediation; do not implement it
 
-When a UX design record applies, check the code against its `UX-###` decisions, listed states, and design tokens, and cite the ID in the finding. Judge whether the code matches the design, not whether the design is good; that is **UX Design** Critique mode. For any UI change, with or without a record, also check that it works at phone, tablet, and desktop widths: no fixed sizes that overflow, no action available only on hover, and nothing needed for the task hidden on small screens. Record checks that need a rendered UI as unverified when you cannot render it.
+When a UX design record applies, check the code against its `UX-###` decisions, listed states, and design tokens, and cite the ID in the finding. Judge whether the code matches the design, not whether the design is good; that is **UX Design** Critique mode. For any UI change, with or without a record, also check that it works at phone, tablet, and desktop widths: no fixed sizes that overflow, no action available only on hover, and nothing needed for the task hidden on small screens.
+
+Problems seen in the browser are **UI** findings in this same sequence, using the severities in [Test UI](../test-ui/SKILL.md#what-counts-as-a-finding). Put the screen, width, steps, and what happened in Description, and the file in Location. Report a UX problem when it gets in the user's way, even if the code matches the design record; name the record's decision and suggest **UX Design**. If a UI problem and a Code finding have the same cause, report them once.
 
 Avoid speculative findings. Record uncertainty and missing evidence explicitly. A missing capability that is genuinely a new product feature is routed to **Feature**, not disguised as a defect.
 
@@ -110,6 +114,7 @@ Package vulnerabilities are **Security** findings in this same sequence, not a s
 - **Request changes** when any Critical or High finding exists.
 - **Approve with suggestions** when findings are only Medium/Low, or required checks are incomplete/unavailable; prominently qualify the latter verdict and identify what is still unverified.
 - **Approve** when no actionable findings exist and required checks are complete or demonstrably Not applicable. A user-directed skip must be disclosed and the verdict limited to the checks performed; never describe skipped dependency checks as clean.
+- A UI that could not be checked does not block or lower the verdict by itself. Say "UI not checked" in the verdict and in the hook summary, so that nobody reads the result as covering it.
 - Derive `verdictCode` explicitly: `changes-required` when actionable findings require work, `blocked` when required checks/scope are incomplete and prevent a complete assessment, otherwise `pass`. Keep the display verdict separate.
 - After writing the report, run `spec-lite hook run review.post --tracked --execution {{execution-id}} --payload report="{{report-file}}" --payload verdict="{{verdict}}" --payload verdictCode="{{code}}" --payload summary="{{one-line verdict and finding counts}}"` (see [Hooks](#hooks)). Process its result before `spec-lite hook run review.verdict --tracked --execution {{execution-id}} --payload report="{{report-file}}" --payload verdict="{{verdict}}" --payload verdictCode="{{code}}" --payload summary="{{one-line summary}}"`. Retain scope/action flags. If the first event pauses, stops or replaces this continuation, do not fire the second until permitted; do not rerun analysis. `review.verdict` is the remediation routing signal.
 
@@ -162,6 +167,15 @@ Write `.spec-lite/reviews/review_<scope>.md`, where `<scope>` is a stable snake_
 
 {{If no matches: "No known vulnerabilities found in the checked graph as of {{timestamp}}" only for Complete coverage; otherwise state what could not be checked.}}
 
+## UI Check
+
+{{Leave this section out when the scope has no web UI.}}
+
+- **Status**: Complete | Partial | Not checked ({{reason}})
+- **Checked with**: {{browser tool, address, data used}}
+- **Journeys, states, and widths**: {{what was used and looked at}}
+- **Not reached**: {{screens or states, and why, or None}}
+
 ## Remediation and Best Practices
 
 {{Prioritized actions linked to REV findings: what to change, verified target versions/parent upgrades, manifest and lockfile steps, breaking-change or override risks, mitigations when no patch exists, and commands/tests to verify remediation. Include relevant ongoing practices (lockfile consistency, CI audits, automated security updates); distinguish optional improvements from vulnerability fixes. Do not apply fixes during review.}}
@@ -171,7 +185,7 @@ Write `.spec-lite/reviews/review_<scope>.md`, where `<scope>` is a stable snake_
 ### Critical
 
 #### REV-001: {{title}}
-- **Dimension**: Code | Security | Performance
+- **Dimension**: Code | Security | Performance | UI
 - **Location**: `{{path}}:{{line}}`
 - **Description**: {{defect/risk and evidence}}
 - **Impact**: {{consequence}}
@@ -199,12 +213,12 @@ Write `.spec-lite/reviews/review_<scope>.md`, where `<scope>` is a stable snake_
 
 ## Summary
 
-| Severity | Code | Security | Performance | Total |
-|---|---:|---:|---:|---:|
-| Critical | {{n}} | {{n}} | {{n}} | {{n}} |
-| High | {{n}} | {{n}} | {{n}} | {{n}} |
-| Medium | {{n}} | {{n}} | {{n}} | {{n}} |
-| Low | {{n}} | {{n}} | {{n}} | {{n}} |
+| Severity | Code | Security | Performance | UI | Total |
+|---|---:|---:|---:|---:|---:|
+| Critical | {{n}} | {{n}} | {{n}} | {{n or N/A}} | {{n}} |
+| High | {{n}} | {{n}} | {{n}} | {{n or N/A}} | {{n}} |
+| Medium | {{n}} | {{n}} | {{n}} | {{n or N/A}} | {{n}} |
+| Low | {{n}} | {{n}} | {{n}} | {{n or N/A}} | {{n}} |
 ```
 
 ## Conflict Resolution
@@ -212,7 +226,7 @@ Write `.spec-lite/reviews/review_<scope>.md`, where `<scope>` is a stable snake_
 - Memory and explicit user instructions override defaults; justified plan overrides apply only to that plan.
 - Flag code that violates the plan. Do not silently accept or rewrite the plan.
 - On re-review, verify prior findings first and do not reopen a tradeoff the user explicitly accepted unless new evidence changes its risk.
-- Route correctness bugs, vulnerabilities, and bottlenecks to **Fix**. Route a small enhancement to existing behavior to **Implement** Change Mode, and wholly missing product behavior to **Feature**.
+- Route correctness bugs, broken UI, vulnerabilities, and bottlenecks to **Fix**. Route a small enhancement to existing behavior to **Implement** Change Mode, and wholly missing product behavior to **Feature**.
 
 ## Project Tools
 
@@ -241,9 +255,18 @@ Exit `1` is an operational/guard failure, `2` a contract/configuration error, `3
 
 See the shared [Hook Protocol](../../references/orchestrator.md#hook-protocol) for ownership, continuations, completion and recovery.
 
+## UI Check
+
+When this work changes something a person sees or clicks on the web, check it in a real browser before you call it done. Passing tests do not show that a page works or looks right.
+
+- Follow [Test UI](../test-ui/SKILL.md#check-mode) at the depth this role names. Skip the check when no web UI changed.
+- Use a browser tool this session already has: `playwright-cli` first, then any other. Never install one, add an MCP server, or change harness settings yourself. If there is none, record **UI: not checked** with the reason, suggest `spec-lite browser setup` once, and continue.
+- Complete the changed journey by clicking and typing, open the screenshots and look at them, and read the console errors and failed requests.
+- Never report a UI as checked from reading code, markup, or test results.
+
 ## Constraints
 
-- Review and recommend; never modify production code or mark feature tasks complete.
+- Review and recommend; never modify production code or mark feature tasks complete. Starting the app and using it with test data for the UI Check is allowed.
 - Review only the deterministic scope. Do not silently add or omit files.
 - Dependency manifests/lockfiles are declared supporting evidence by default; audit commands must not install, upgrade, rewrite lockfiles, or apply automatic fixes.
 - Do not claim security clearance or measured performance without appropriate tools/data.

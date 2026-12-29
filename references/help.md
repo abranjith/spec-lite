@@ -39,6 +39,7 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 | **Fix** | Diagnose and repair a bug/regression/review finding | Minimal fix + regression tests/report |
 | **Write Unit Tests** | Expand isolated behavior coverage | Unit-test spec and tests |
 | **Write Integration Tests** | Verify seams and system boundaries | Integration-test spec and tests |
+| **Test UI** | Check a web UI in a real browser like a user would, or add the few E2E tests worth keeping | `reviews/ui_check_<scope>.md`, or E2E tests |
 | **Build Data Model** | Turn domain concepts into a relational schema | `.spec-lite/data_model.md` |
 | **DevOps** | Add deployment, CI/CD, containers, and environments | Infrastructure/configuration files |
 | **Memorize** | Add, override, deduplicate, or bootstrap standing rules | `.spec-lite/memory.md` |
@@ -60,7 +61,7 @@ Use this navigator to choose a role. For ownership, precedence, naming, IDs, and
 ```text
 spec-lite init → memorize bootstrap → brainstorm (optional)
 → UX design (optional) → plan → build data model (if persistent) → feature → implement
-→ integration tests → review → document full
+→ integration tests → review (checks the UI in a browser) → document full
 ```
 
 ### Existing codebase documentation
@@ -106,6 +107,14 @@ UX design → plan → feature → implement → review
 
 Use it when how the product is used matters most: a new app, a public API, a CLI, or an SDK. To improve something that already exists, start with `UX design: critique <surface>`.
 
+### Check a web UI
+
+```text
+spec-lite browser setup (once) → test UI: check <screen or journey> → fix
+```
+
+Implement, Fix, and Review already check the screens they cover when a browser tool is available. To protect a key journey permanently, ask Test UI to automate it.
+
 ### Data-first design
 
 ```text
@@ -127,7 +136,7 @@ yolo <goal> → explicitly confirm → pause/resume through .spec-lite/yolo_stat
 - `review fix <issue>` after a fix made without `--feature`; a fix that targeted a feature is covered by `review feature <name>`.
 - `review dependencies [<paths/globs>]` for package vulnerability findings; without paths, discover all project manifests/lockfiles under the workspace root.
 
-Consolidated reviews cover correctness/testing, security, performance, and dependency vulnerabilities using live [GitHub Advisories](https://github.com/advisories) by default. Explicit requests to the skill or reviewer subagent for vulnerability findings run the same dependency procedure and produce prioritized fixes, upgrade/mitigation guidance, and validation steps. A user-requested vulnerability-only review records other dimensions as Not reviewed. Use **Plan Critic** instead for pre-implementation plan review.
+Consolidated reviews cover correctness/testing, security, performance, the UI in a browser when there is one, and dependency vulnerabilities using live [GitHub Advisories](https://github.com/advisories) by default. Explicit requests to the skill or reviewer subagent for vulnerability findings run the same dependency procedure and produce prioritized fixes, upgrade/mitigation guidance, and validation steps. A user-requested vulnerability-only review records other dimensions as Not reviewed. Use **Plan Critic** instead for pre-implementation plan review.
 
 ## Documentation Levels
 

@@ -25,7 +25,7 @@
 
 ## Testing
 
-- Use Vitest + Vue Testing Library/Test Utils for accessible behavior and Playwright/Cypress for critical flows.
+- Use Vitest + Vue Testing Library/Test Utils for accessible behavior and a few Playwright (or Cypress) end-to-end tests for the key journeys only.
 - Mock network boundaries with MSW and test SSR/hydration/loading/error/store behavior.
 - Keep test files parallel-safe; use the runner's fake timers instead of real delays.
 

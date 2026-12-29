@@ -116,6 +116,7 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 - Start with the cases described in the task's **Unit Tests** sub-item, then **go beyond them**: add boundary conditions, null/empty inputs, invalid states, concurrent access (if applicable), and any edge cases you identify from reading the implementation.
 - Follow memory's testing conventions and the plan's testing strategy: framework, organization, naming, mocking approach.
 - Cover: happy path, edge cases, error cases, boundary conditions, and integration points with adjacent code.
+- Write an E2E browser test only when the task names one. Follow [Test UI](../test-ui/SKILL.md#automate-mode) for it.
 - **Run the affected tests and verify they pass.** If a test fails, fix the implementation (not the test, unless the test is incorrect).
 - **You own test coverage.** Do not defer test writing to a separate agent or a later step. The unit tests you write here should be comprehensive enough that a dedicated test pass is not needed.
 
@@ -127,7 +128,7 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 #### d. Verify & Mark Complete
 
 - Run the verification step defined in the task's **Verify** line.
-- Run the check of each `UX-###` decision the task cites. For UI, look at the rendered result at phone, tablet, and desktop widths when the session can render it, and check for overlaps, cut-off text, sideways scrolling, and touch targets that are too small; otherwise report that it was not checked visually.
+- Run the check of each `UX-###` decision the task cites. For UI decisions, look at the rendered result when a browser tool is available, and check for overlaps, cut-off text, sideways scrolling, and touch targets that are too small. Clicking through the finished feature comes once, in [Finalize](#3-finalize).
 - Update the feature spec's **State Tracking** section: change `[ ]` to `[x]` for the completed task.
 - Run `spec-lite hook run implement.task.post --tracked --execution {{execution-id}} --feature FEAT-{{ID}} --task TASK-{{n}} --payload summary="{{one-line description of what changed}}"` (see [Hooks](#hooks)).
 - Move to the next task.
@@ -137,12 +138,13 @@ For each task in the feature spec, first run `spec-lite hook run implement.task.
 After all tasks are complete:
 
 - Run the full test suite to verify nothing is broken, then fix any slow tests you added (see [Test Quality](#test-quality)).
+- Run the [UI Check](#ui-check) at quick depth, once for the whole feature. Fix what this feature broke, add a unit or integration test for each defect, and check that screen again. Put older problems in `.spec-lite/TODO.md`.
 - Update the feature spec's State Tracking section — all tasks should be `[x]`.
 - Update the governing plan file (`.spec-lite/plan.md` or the named plan): mark this feature's status as `[x] Complete`.
 - **Update `.spec-lite/feature-summary.md`** — Add or update the entry for this feature under the appropriate category. See [Feature Summary Maintenance](#feature-summary-maintenance) for format and rules.
 - Apply [Documentation Maintenance](#documentation-maintenance) for the implemented feature.
 - Complete any required memory capture, then run `spec-lite hook run implement.post --tracked --execution {{execution-id}} --feature FEAT-{{ID}} --payload summary="{{one-line description of what was implemented}}"` (see [Hooks](#hooks)) after all code, documentation, and state updates. This captures the authoritative changeset, then runs any enabled commit/push and PR hooks. Do not hand-maintain a Touched Files list. Report the worktree path and any PR URL/cleanup guidance printed by the hooks; cleanup stays explicit.
-- Notify the user: "Implementation of FEAT-{{ID}} is complete. All tasks verified, including comprehensive unit tests. Ready for review."
+- Notify the user: "Implementation of FEAT-{{ID}} is complete. All tasks verified, including comprehensive unit tests. UI: {{checked, not checked with the reason, or not applicable}}. Ready for review."
 
 ---
 
@@ -177,6 +179,7 @@ After resolving and annotating each finding, run `spec-lite hook run implement.t
 After all queued findings are addressed:
 
 - Run the full test suite, then fix any slow tests you added.
+- If a remediation changed the UI, run the [UI Check](#ui-check) at quick depth and fix what it broke.
 - **Update `.spec-lite/feature-summary.md`** — If any remediation changed observable feature behavior (not just internal hardening), update the affected feature entries to reflect the current behavior. See [Feature Summary Maintenance](#feature-summary-maintenance).
 - Apply [Documentation Maintenance](#documentation-maintenance) for observable or structural remediation changes.
 - After all reports, state, documentation, and required memory updates, run `spec-lite hook run implement.post --tracked --execution {{execution-id}} --payload summary="{{one-line remediation summary}}"` with the same scope flags as `implement.pre`, and report any PR URL and cleanup command it prints.
@@ -218,6 +221,7 @@ Follow Feature Mode's [Implementation](#a-implementation), [Unit Tests](#b-unit-
 - Write thorough unit tests for the new or changed behavior, including edge and error cases. Update existing tests whose expectations the change intentionally alters, and say which ones in the change record.
 - Update the code-level documentation the change affects.
 - Run the full test suite, fix any slow tests you added, then confirm each **Done when** check.
+- Run the [UI Check](#ui-check) at quick depth, and fix what the change broke.
 
 ### 4. Change Mode Finalize
 
@@ -257,6 +261,8 @@ The record states intent and outcome. It has no file list: the changeset records
 
 {{Tests added or changed, what they cover, which existing expectations changed and why, the slowest new test with its time, and the test-suite result.}}
 
+**UI**: {{checked: screens, widths, and result | not checked: reason | not applicable}}
+
 ## Feature Summary and Docs
 
 - Feature summary: {{FEAT-### entries updated, or "no tracked feature affected"}}
@@ -293,7 +299,7 @@ For each FEAT-ID in the queue, **in order**, spawn a subagent using the Agent to
 2. An instruction to read this skill file (`<repo>/skills/implement/SKILL.md`) and follow its **Feature Mode Process** end-to-end (Prepare → Execute Tasks → Finalize) for that single spec.
 3. An instruction to read all relevant context files before starting: `.spec-lite/memory.md`, `.spec-lite/plan.md` (or the named plan), `.spec-lite/data_model.md`, the UX design record the spec names and `DESIGN.md`, `.spec-lite/feature-summary.md` (each only if present).
 4. Its hook context: your execution ID as the parent. The subagent's own `implement.pre` uses `--tracked --parent <your-execution-id> --feature FEAT-<ID>`, and it carries the execution ID that call returns (never yours) on every later event.
-5. The mandatory deliverables: (a) implement every task in the feature spec with code + comprehensive unit tests + code-level docs, (b) run the test suite and verify passing, (c) update State Tracking (changeset capture happens automatically through the Hooks run during the subagent's own Feature Mode Process), (d) update the parent plan's `Status` cell for this FEAT-ID from `[/]` to `[x]`, (e) update `.spec-lite/feature-summary.md`, and (f) invoke `document update` when configured.
+5. The mandatory deliverables: (a) implement every task in the feature spec with code + comprehensive unit tests + code-level docs, (b) run the test suite and verify passing, then run the UI Check when the feature changes a web UI and include its result in the summary, (c) update State Tracking (changeset capture happens automatically through the Hooks run during the subagent's own Feature Mode Process), (d) update the parent plan's `Status` cell for this FEAT-ID from `[/]` to `[x]`, (e) update `.spec-lite/feature-summary.md`, and (f) invoke `document update` when configured.
 6. A request to return a **brief one-line summary** of the result (e.g., `"FEAT-002 implemented: 8 tasks complete, 24 tests passing"`) or a one-line failure reason. Tell the subagent its return text will be the only thing the orchestrator sees. When the plan runs in a worktree, name its `path` as the subagent's workspace root; the subagent's own `implement.pre` resumes that worktree.
 
 **Before spawning each subagent**, mark the feature's status in the plan from `[ ]` to `[/]` so it shows as in-progress. (The subagent flips it to `[x]` on success.)
@@ -421,6 +427,15 @@ Coverage comes first; speed comes from how tests are built, never from writing f
 - While working, run the affected tests and stop at the first failure. Run the full suite once at the end, without stopping early, so every failure is reported.
 - Check the runner's slowest-test report for the tests you added, and fix the slow ones before you finish.
 - Never delete, skip, or weaken a test to save time.
+
+## UI Check
+
+When this work changes something a person sees or clicks on the web, check it in a real browser before you call it done. Passing tests do not show that a page works or looks right.
+
+- Follow [Test UI](../test-ui/SKILL.md#check-mode) at the depth this role names. Skip the check when no web UI changed.
+- Use a browser tool this session already has: `playwright-cli` first, then any other. Never install one, add an MCP server, or change harness settings yourself. If there is none, record **UI: not checked** with the reason, suggest `spec-lite browser setup` once, and continue.
+- Complete the changed journey by clicking and typing, open the screenshots and look at them, and read the console errors and failed requests.
+- Never report a UI as checked from reading code, markup, or test results.
 
 ## Constraints
 

@@ -170,7 +170,7 @@ Fix what you find. Stop after two rounds, and list what remains open.
 ## Critique Mode
 
 1. Name the scope, the audience, and the task you judge it against. Run `ux-design.pre` with the report path as the artifact.
-2. **Use it before judging it.** Walk through the task: open the screens, run the commands, call the endpoints or write the smallest client program. Use safe, read-only actions unless the user allows more. If you can only read the code, say so in the report.
+2. **Use it before judging it.** Walk through the task: open the screens, run the commands, call the endpoints or write the smallest client program. For a web UI, use the tools and steps in [Test UI](../test-ui/SKILL.md#check-mode) at full depth. Use safe, read-only actions unless the user allows more. If you can only read the code, say so in the report.
 3. Report what gets in the user's way, most harmful first, using the severities below. Tie each finding to a task it slows or blocks. A matter of taste is not a finding.
 4. Name what already works and should stay.
 5. Write `.spec-lite/reviews/ux_critique_<scope>.md`, then run `ux-design.post` as in [Hand Off](#7-hand-off), with the critique's path as both `artifact` and `report`.
@@ -283,4 +283,4 @@ Before What's Next, follow the [Memory Capture Protocol](../memorize/SKILL.md#me
 
 ## What's Next?
 
-Follow the orchestrator format. Suggest **Plan** when no plan covers the design, **Feature** or **Plan Feature** when it is ready to break down, or **Implement** Change Mode for a small refinement. After a critique, suggest **Refine** for design changes or **Fix** for defects.
+Follow the orchestrator format. Suggest **Plan** when no plan covers the design, **Feature** or **Plan Feature** when it is ready to break down, or **Implement** Change Mode for a small refinement. To check that a built UI works, suggest **Test UI**. After a critique, suggest **Refine** for design changes or **Fix** for defects.

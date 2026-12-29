@@ -13,7 +13,8 @@ export interface HarnessMarkers {
   commands?: string[];
 }
 
-async function commandOnPath(command: string): Promise<boolean> {
+/** Whether a command can be found on PATH. */
+export async function commandOnPath(command: string): Promise<boolean> {
   const pathValue = process.env.PATH;
   if (!pathValue) return false;
 
